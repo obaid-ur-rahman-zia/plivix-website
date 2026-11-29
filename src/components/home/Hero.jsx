@@ -9,6 +9,10 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { useI18n } from "@/components/I18nProvider";
 
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
+const Threads = dynamic(() => import("@/components/bits/Threads"), { ssr: false });
+
+// Thread colours follow the theme: logo indigo on light, logo lavender on dark.
+const THREAD_COLOR = { light: [0.17, 0.13, 0.4], dark: [0.83, 0.8, 1] };
 
 
 /**
@@ -27,11 +31,9 @@ const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
  */
 export default function Hero() {
   const { t } = useI18n();
-  const CAPABILITIES = t("hero.caps");
   const sectionRef = useRef(null);
   const contentRef = useRef(null);
   const progressRef = useRef(0);
-  const [capIdx, setCapIdx] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const { resolved: theme } = useTheme();
 
@@ -82,14 +84,6 @@ export default function Hero() {
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const id = window.setInterval(() => {
-      setCapIdx((i) => (i + 1) % CAPABILITIES.length);
-    }, 2200);
-    return () => window.clearInterval(id);
-  }, []);
-
   return (
     <section
       ref={sectionRef}
@@ -101,10 +95,23 @@ export default function Hero() {
       {/* <div aria-hidden className="pointer-events-none absolute inset-0 hero-bg-light" /> */}
       {/* <div aria-hidden className="pointer-events-none absolute inset-0 hero-chroma-bleed" /> */}
 
-      {/* 3D scene — right column on desktop; on mobile: short bottom strip so it never covers CTAs/chips */}
+      {/* Moving threads: sweep in from the top left and pass beneath the logo */}
+      <div aria-hidden className="pointer-events-none absolute left-[-31%] top-[-4%] z-0 h-[133%] w-[125%]">
+        <Threads
+          color={THREAD_COLOR[theme === "light" ? "light" : "dark"]}
+          amplitude={0.7}
+          distance={0.08}
+          angle={-42}
+          lineCount={isMobile ? 40 : 70}
+          speed={0.8}
+          opacity={theme === "light" ? 0.3 : 0.35}
+        />
+      </div>
+
+      {/* 3D scene: right column on desktop; on phones a full-width block under the buttons */}
       <div
         aria-hidden
-        className="pointer-events-auto z-[1] absolute bottom-0 left-1/2 w-[min(88%,360px)] -translate-x-1/2 h-[min(18vh,148px)] sm:h-[min(28vh,220px)] sm:left-auto sm:translate-x-0 sm:right-0 sm:w-full md:h-[min(38vh,320px)] lg:bottom-auto lg:top-0 lg:left-auto lg:h-full lg:w-[min(50%,620px)]"
+        className="pointer-events-auto z-[1] absolute bottom-0 left-0 w-full h-[34svh] sm:h-[32vh] md:h-[38vh] lg:bottom-auto lg:top-0 lg:left-auto lg:right-0 lg:h-full lg:w-[min(50%,620px)]"
       >
         <HeroCanvas progressRef={progressRef} theme={theme} isMobile={isMobile} />
       </div>
@@ -132,7 +139,7 @@ export default function Hero() {
       {/* ───── CONTENT ───── */}
       <div
         ref={contentRef}
-        className="absolute inset-0 z-[3] grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 container-edge pt-[4.5rem] sm:pt-20 md:pt-24 pb-[min(28vh,220px)] lg:pb-10 will-change-[transform,opacity]"
+        className="absolute inset-0 z-[3] grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 container-edge pt-[4.5rem] sm:pt-20 md:pt-24 pb-[34svh] sm:pb-[32vh] md:pb-[38vh] lg:pb-10 will-change-[transform,opacity]"
       >
         <div className="lg:col-span-7 flex flex-col min-w-0 min-h-0 relative max-lg:gap-5">
           {/* Availability pill */}
@@ -189,51 +196,6 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Capability chips — own row below CTAs so nothing overlaps on narrow screens */}
-          <div
-            data-fade
-            className="flex flex-wrap items-center gap-2 md:gap-2.5 shrink-0 max-lg:mt-1 max-lg:border-t max-lg:border-[var(--color-line)] max-lg:pt-5 sm:pt-4 max-lg:relative max-lg:z-[1]"
-          >
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--color-fg-muted)] mr-1 md:mr-3">
-              {t("hero.capsLabel")}
-            </span>
-            {CAPABILITIES.map((c, i) => (
-              <span
-                key={c}
-                className={`rounded-full border px-3 py-1 text-xs transition-all duration-500 ${
-                  i === capIdx
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
-                    : "border-[var(--color-line)] text-[var(--color-fg-muted)]"
-                }`}
-              >
-                {c}
-              </span>
-            ))}
-          </div>
-
-          {/* Meta row */}
-          <div
-            data-fade
-            className="flex items-end justify-between gap-4 pt-4 mt-4 border-t border-[var(--color-line)] shrink-0"
-          >
-            <div className="flex flex-col gap-1">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-fg-subtle)]">
-                Plivix Technologies
-              </span>
-              <span className="font-mono text-[11px] text-[var(--color-fg-muted)] hidden sm:block">
-                {t("hero.metaLeft")}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--color-fg-muted)]">
-              <span className="hidden sm:inline">{t("common.scroll")}</span>
-              <span
-                aria-hidden
-                className="relative inline-block w-10 h-px bg-[var(--color-fg-muted)] overflow-hidden"
-              >
-                <span className="absolute inset-y-0 left-0 w-3 bg-[var(--color-accent)] animate-[heroDash_2.4s_ease-in-out_infinite]" />
-              </span>
-            </div>
-          </div>
         </div>
         <div className="hidden lg:block lg:col-span-5" aria-hidden />
       </div>

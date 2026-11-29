@@ -44,6 +44,7 @@ export default function CTASection() {
 
   return (
     <section
+      data-hide-sticky-cta
       ref={rootRef}
       id="contact-cta"
       className="section-gradient relative container-edge py-28 md:py-52 border-t border-[var(--color-line)]"

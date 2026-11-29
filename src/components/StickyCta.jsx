@@ -9,13 +9,28 @@ import { useI18n } from "./I18nProvider";
 export default function StickyCta() {
   const { t } = useI18n();
   const path = usePathname();
-  const [show, setShow] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [ctaInView, setCtaInView] = useState(false);
   useEffect(() => {
-    const on = () => setShow(window.scrollY > window.innerHeight * 0.7);
+    const on = () => setPastHero(window.scrollY > window.innerHeight * 0.7);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
+  // Step aside when the page's own call to action or the footer is on screen,
+  // so the bar never covers them.
+  useEffect(() => {
+    const targets = document.querySelectorAll("footer, [data-hide-sticky-cta]");
+    if (!targets.length) return;
+    const visible = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      setCtaInView(visible.size > 0);
+    });
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, [path]);
+  const show = pastHero && !ctaInView;
   if (path?.startsWith("/contact")) return null;
   return (
     <div

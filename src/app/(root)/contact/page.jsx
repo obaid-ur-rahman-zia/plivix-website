@@ -59,6 +59,8 @@ export default function ContactPage() {
   const onChange = (e) => {
     setFormData((d) => ({ ...d, [e.target.name]: e.target.value }));
   };
+  const pick = (name) => (value) => setFormData((d) => ({ ...d, [name]: d[name] === value ? "" : value }));
+  const contactEmail = site.contact_email?.trim() || "contact@plivix-tech.com";
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -109,13 +111,17 @@ export default function ContactPage() {
           {/* Form */}
           <div className="col-span-12 md:col-span-8">
             {status.submitted ? (
-              <div className="border border-[var(--color-line-strong)] rounded-lg p-10 text-center">
+              <div role="status" className="border border-[var(--color-line-strong)] rounded-2xl p-8 md:p-12">
+                <div className="w-12 h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] flex items-center justify-center text-xl mb-6" aria-hidden>
+                  ✓
+                </div>
                 <div className="font-display text-3xl md:text-4xl text-[var(--color-fg)] mb-4">
                   {t("contact.sent")}
                 </div>
-                <p className="text-[var(--color-fg-muted)]">
+                <p className="text-[var(--color-fg-muted)] max-w-[48ch]">
                   {t("contact.sentText")}
                 </p>
+                <p className="mt-6 font-mono text-xs text-[var(--color-fg-muted)]">{formData.email}</p>
               </div>
             ) : (
               <form onSubmit={onSubmit} className="flex flex-col gap-6">
@@ -123,6 +129,7 @@ export default function ContactPage() {
                   <Field
                     label={t("contact.name")}
                     name="name"
+                    autoComplete="name"
                     value={formData.name}
                     onChange={onChange}
                     required
@@ -131,6 +138,7 @@ export default function ContactPage() {
                     label={t("contact.email")}
                     name="email"
                     type="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={onChange}
                     required
@@ -140,58 +148,39 @@ export default function ContactPage() {
                   <Field
                     label={t("contact.company")}
                     name="company"
+                    autoComplete="organization"
                     value={formData.company}
                     onChange={onChange}
                   />
-                  <div className="flex flex-col gap-2">
-                    <label className="eyebrow text-[var(--color-fg-muted)]">
-                      {t("contact.service")}
-                    </label>
-                    <select
-                      name="service"
-                      value={formData.service}
-                      onChange={onChange}
-                      className="bg-transparent border-b border-[var(--color-line-strong)] text-[var(--color-fg)] py-3 outline-none focus:border-[var(--color-accent)] transition-colors"
-                    >
-                      <option value="" className="bg-[var(--color-bg)]">
-                        {t("contact.select")}
-                      </option>
-                      {SERVICE_OPTIONS.map((s) => (
-                        <option
-                          key={s}
-                          value={s}
-                          className="bg-[var(--color-bg)]"
-                        >
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <Field
+                    label={t("contact.phone")}
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    value={formData.phone}
+                    onChange={onChange}
+                  />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Field label={t("contact.phone")} name="phone" type="tel" value={formData.phone} onChange={onChange} />
-                  <div className="flex flex-col gap-2">
-                    <label className="eyebrow text-[var(--color-fg-muted)]">{t("contact.budget")}</label>
-                    <select
-                      name="budget"
-                      value={formData.budget}
-                      onChange={onChange}
-                      className="bg-transparent border-b border-[var(--color-line-strong)] text-[var(--color-fg)] py-3 outline-none focus:border-[var(--color-accent)] transition-colors"
-                    >
-                      <option value="" className="bg-[var(--color-bg)]">{t("contact.select")}</option>
-                      {BUDGETS.map((b) => (
-                        <option key={b} value={b} className="bg-[var(--color-bg)]">{b}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
+                <ChipGroup
+                  label={t("contact.service")}
+                  options={SERVICE_OPTIONS}
+                  value={formData.service}
+                  onPick={pick("service")}
+                />
+                <ChipGroup
+                  label={t("contact.budget")}
+                  options={BUDGETS}
+                  value={formData.budget}
+                  onPick={pick("budget")}
+                />
 
                 <div className="flex flex-col gap-2">
-                  <label className="eyebrow text-[var(--color-fg-muted)]">
+                  <label htmlFor="contact-message" className="eyebrow text-[var(--color-fg-muted)]">
                     {t("contact.message")}
                   </label>
                   <textarea
+                    id="contact-message"
                     name="message"
                     value={formData.message}
                     onChange={onChange}
@@ -203,7 +192,10 @@ export default function ContactPage() {
                 </div>
 
                 {status.error && (
-                  <div className="text-sm text-red-400">{status.error}</div>
+                  <div role="alert" className="text-sm text-red-500">
+                    {status.error}{" "}
+                    <a href={`mailto:${contactEmail}`} className="underline">{contactEmail}</a>
+                  </div>
                 )}
 
                 <div className="pt-4">
@@ -270,13 +262,45 @@ export default function ContactPage() {
   );
 }
 
-function Field({ label, name, type = "text", value, onChange, required }) {
+function ChipGroup({ label, options, value, onPick }) {
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="eyebrow text-[var(--color-fg-muted)] mb-3">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = value === o;
+          return (
+            <button
+              key={o}
+              type="button"
+              aria-pressed={on}
+              data-cursor="hover"
+              onClick={() => onPick(o)}
+              className={`rounded-full border px-4 py-2.5 text-sm transition-colors ${
+                on
+                  ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-on-accent)]"
+                  : "border-[var(--color-line-strong)] text-[var(--color-fg)] hover:border-[var(--color-fg)]"
+              }`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+function Field({ label, name, type = "text", value, onChange, required, autoComplete }) {
+  const id = `contact-${name}`;
   return (
     <div className="flex flex-col gap-2">
-      <label className="eyebrow text-[var(--color-fg-muted)]">{label}</label>
+      <label htmlFor={id} className="eyebrow text-[var(--color-fg-muted)]">{label}</label>
       <input
+        id={id}
         type={type}
         name={name}
+        autoComplete={autoComplete}
         value={value}
         onChange={onChange}
         required={required}
