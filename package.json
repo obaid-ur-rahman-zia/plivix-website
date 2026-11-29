@@ -1,0 +1,42 @@
+{
+  "name": "plivix-tech",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "postbuild": "next-sitemap"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@react-three/drei": "^10.6.1",
+    "@react-three/fiber": "^9.2.0",
+    "@supabase/supabase-js": "^2.55.0",
+    "@types/three": "^0.178.1",
+    "@videojs/themes": "^1.0.1",
+    "emailjs-com": "^3.2.0",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.8",
+    "lucide-react": "^0.525.0",
+    "next": "15.4.2",
+    "next-sitemap": "^4.2.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-player": "^3.3.1",
+    "three": "^0.178.0",
+    "video.js": "^8.23.3"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "clsx": "^2.1.1",
+    "eslint": "^9",
+    "eslint-config-next": "15.4.2",
+    "framer-motion": "^12.23.9",
+    "tailwind-merge": "^3.3.1",
+    "tailwindcss": "^4.1.11",
+    "tw-animate-css": "^1.3.6"
+  }
+}

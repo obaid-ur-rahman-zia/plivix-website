@@ -1,0 +1,145 @@
+.p{
+    font-size: 12px;
+    font-weight: 500;
+    color: #6a6a6a;
+}
+
+.container1{
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    /* overflow-x: hidden; */
+}
+
+/* .slider{
+    position: absolute;
+    top: -25vh;
+    width: 100vw;
+    height: 140vh;
+    perspective: 175px;
+    perspective-origin: 50% 100%;
+    overflow: hidden;
+} */
+
+
+.slider {
+    perspective: 204px;
+    perspective-origin: 50% 75%;
+    width: 100%;
+    height: 100vh;
+    position: absolute;
+    top: -50vh;
+    /* overflow: hidden; */
+}
+/* .card1 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate3d(-50%, -50%, 0px);
+    width: 65%;
+    height: 500px;
+    background: #000;
+    border-right: 1px solid #303030;
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+} */
+
+.card1 {
+    background: #000;
+    border-right: 1px solid #303030;
+    transform: translate3d(-50%, -50%, 0px);
+    border-radius: 7px;
+    flex-direction: column;
+    width: 50%;
+    height: 300px;
+    display: flex;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    overflow: hidden;
+    transform: translate3d(-50%, -50%, 0);
+}
+
+.card1::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #303030;
+    border-radius: 8px;
+    z-index: 2;
+}
+
+.card-info{
+    width: 100%;
+    padding: 0.5em 0.75em;
+    display: flex;
+    align-items: center;
+    background-color: #000;
+    z-index: 2;
+}
+
+.card-item{
+    flex: 1;
+}
+
+.card-item p{
+    font-size: 7px;
+    color: #6a6a6a;
+}
+
+.card-item:nth-child(2){
+    text-align: center;
+}
+
+.card-item:nth-child(2) p{
+    font-size: 8px;
+    font-weight: 600;
+    color: #fff;
+    
+}
+
+.card-item:nth-child(3){
+    text-align: right;
+}
+
+
+.video-player{
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.video-player > div {
+    position: relative;
+    transform: scale(1.5);
+}
+
+@media (max-width: 900px) {
+    
+    .video-player > div {
+        transform: scale(3);
+    }
+
+    .slider {
+    perspective: 500px;
+    perspective-origin: 50% 100%;
+    height: 100vh;
+    top: -25vh;
+}
+.container1{
+    height: 70vh;
+}
+
+.card1 {
+    height: 200px;
+    width: 82%;
+}
+
+
+    
+}
