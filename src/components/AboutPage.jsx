@@ -1,5 +1,6 @@
 "use client";
 
+import MetalAccent from "@/components/effects/MetalAccent";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { revealOnScroll } from "@/lib/scroll/reveal";
@@ -27,7 +28,7 @@ export default function AboutPage({ team = [], stats = [], beforeCta }) {
         </div>
         <h1 className="heading-xl text-[var(--color-fg)] max-w-[18ch]">
           {t("pages.about.h1a")}{" "}
-          <span className="italic text-heading-accent">{t("pages.about.h1b")}</span> {t("pages.about.h1c")}
+          <MetalAccent>{t("pages.about.h1b")}</MetalAccent> {t("pages.about.h1c")}
         </h1>
         <p
           data-reveal
@@ -94,7 +95,7 @@ export default function AboutPage({ team = [], stats = [], beforeCta }) {
             <div className="eyebrow text-[var(--color-fg-muted)] mb-6">{t("pages.about.howEyebrow")}</div>
             <h2 className="heading-md text-[var(--color-fg)]">
               {t("pages.about.valuesA")}{" "}
-              <span className="italic text-heading-accent">{t("pages.about.valuesB")}</span>.
+              <span className="text-[var(--color-accent)]">{t("pages.about.valuesB")}</span>.
             </h2>
           </div>
           <div className="col-span-12 md:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14">
@@ -153,7 +154,7 @@ export default function AboutPage({ team = [], stats = [], beforeCta }) {
               </div>
               <h2 className="heading-md text-[var(--color-fg)]">
                 {t("pages.about.teamA")}{" "}
-                <span className="italic text-heading-accent">{t("pages.about.teamB")}</span>.
+                <span className="text-[var(--color-accent)]">{t("pages.about.teamB")}</span>.
               </h2>
             </div>
             <p className="max-w-[38ch] text-[var(--color-fg-muted)]">{t("pages.about.teamLead")}</p>

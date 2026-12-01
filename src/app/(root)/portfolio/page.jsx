@@ -1,3 +1,4 @@
+import MetalAccent from "@/components/effects/MetalAccent";
 import { getAllProjects } from "@/lib/supabase/queries";
 import { getT } from "@/lib/i18n/server";
 import { localizeRows, PROJECT_FIELDS } from "@/lib/i18n/localize";
@@ -25,7 +26,7 @@ export default async function PortfolioPage() {
         </div>
         <h1 className="heading-xl text-[var(--color-fg)] max-w-[20ch]">
           {t("pages.portfolio.h1a")}{" "}
-          <span className="italic text-heading-accent">{t("pages.portfolio.h1b")}</span>.
+          <MetalAccent>{t("pages.portfolio.h1b")}</MetalAccent>.
         </h1>
         <p className="mt-6 max-w-[56ch] text-lg text-[var(--color-fg-muted)] leading-relaxed">
           {t("pages.portfolio.lead")}

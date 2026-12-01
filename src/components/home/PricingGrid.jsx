@@ -1,5 +1,6 @@
 "use client";
 
+import ThemedBeam from "@/components/effects/ThemedBeam";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { revealOnScroll } from "@/lib/scroll/reveal";
@@ -28,7 +29,7 @@ export default function PricingGrid({ plans = [] }) {
       {plans.map((p) => {
         const hasPrice = p.price_usd !== null && p.price_usd !== undefined && p.price_usd !== "";
         const price = hasPrice ? money(Number(p.price_usd), locale) : null;
-        return (
+        const card = (
           <article
             key={p.id ?? p.slug}
             data-plan
@@ -76,6 +77,13 @@ export default function PricingGrid({ plans = [] }) {
               {p.cta_label || (price ? t("pricing.cta") : t("pricing.contact"))} <span aria-hidden>→</span>
             </Link>
           </article>
+        );
+        return p.highlighted ? (
+          <ThemedBeam key={p.id ?? p.slug} size="md" strength={0.85} className="rounded-2xl">
+            {card}
+          </ThemedBeam>
+        ) : (
+          card
         );
       })}
     </div>

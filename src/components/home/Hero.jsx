@@ -1,5 +1,6 @@
 "use client";
 
+import ThemedBeam from "@/components/effects/ThemedBeam";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -177,14 +178,16 @@ export default function Hero() {
               data-fade
               className="flex flex-col max-lg:w-full max-lg:gap-3 sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 md:gap-4 max-lg:relative max-lg:z-[1]"
             >
+              <ThemedBeam size="pulse-inner" className="w-full sm:w-auto rounded-full">
               <Link
                 href="/contact"
                 data-cursor="hover"
-                data-magnetic className="group inline-flex w-full sm:w-auto justify-center items-center gap-2.5 rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] px-5 md:px-6 py-3 md:py-3.5 text-sm font-medium transition-all hover:bg-[var(--color-accent-hover)] hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-accent)_45%,transparent)]"
+                className="group inline-flex w-full sm:w-auto justify-center items-center gap-2.5 rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] px-5 md:px-6 py-3 md:py-3.5 text-sm font-medium transition-all hover:bg-[var(--color-accent-hover)] hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-accent)_45%,transparent)]"
               >
                 {t("common.getQuote")}
                 <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
+              </ThemedBeam>
               <Link
                 href="/portfolio"
                 data-cursor="hover"

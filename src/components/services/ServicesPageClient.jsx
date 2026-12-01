@@ -1,5 +1,6 @@
 "use client";
 
+import MetalAccent from "@/components/effects/MetalAccent";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/components/I18nProvider";
@@ -31,7 +32,7 @@ export default function ServicesPageClient({ services = [] }) {
           <span>{t("pages.services.eyebrow")}</span>
         </div>
         <h1 className="heading-xl text-[var(--color-fg)] max-w-[18ch]">
-          {t("pages.services.h1a")} <span className="italic text-heading-accent">{t("pages.services.h1b")}</span>.
+          {t("pages.services.h1a")} <MetalAccent>{t("pages.services.h1b")}</MetalAccent>.
         </h1>
         <p className="mt-10 max-w-[56ch] text-lg text-[var(--color-fg-muted)] leading-relaxed">
           {t("pages.services.lead")}

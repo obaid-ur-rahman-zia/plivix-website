@@ -1,3 +1,4 @@
+import MetalAccent from "@/components/effects/MetalAccent";
 import Link from "next/link";
 import { getActiveInternships, getSiteSettings } from "@/lib/supabase/queries";
 import { getT } from "@/lib/i18n/server";
@@ -24,7 +25,7 @@ export default async function InternshipsPage() {
         </div>
         <h1 className="heading-xl text-[var(--color-fg)] max-w-[18ch]">
           {t("pages.careers.h1a")}{" "}
-          <span className="italic text-heading-accent">{t("pages.careers.h1b")}</span>.
+          <MetalAccent>{t("pages.careers.h1b")}</MetalAccent>.
         </h1>
         <p className="mt-10 max-w-[60ch] text-lg text-[var(--color-fg-muted)] leading-relaxed">
           {t("pages.careers.lead")}

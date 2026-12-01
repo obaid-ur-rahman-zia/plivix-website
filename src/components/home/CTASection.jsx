@@ -1,5 +1,6 @@
 "use client";
 
+import MetalAccent from "@/components/effects/MetalAccent";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
@@ -49,40 +50,6 @@ export default function CTASection() {
       id="contact-cta"
       className="section-gradient relative container-edge py-28 md:py-52 border-t border-[var(--color-line)]"
     >
-      {/* Local chromatic wash — feathered top + bottom so it blends into
-          the surrounding page gradient instead of ending in a hard edge. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%)",
-        }}
-      >
-        <div
-          className="blob blob-pink blob-float"
-          style={{
-            width: "65vmax",
-            height: "65vmax",
-            top: "-20vmax",
-            left: "-15vmax",
-            opacity: 0.45,
-          }}
-        />
-        <div
-          className="blob blob-violet blob-float-slow"
-          style={{
-            width: "70vmax",
-            height: "70vmax",
-            bottom: "-25vmax",
-            right: "-15vmax",
-            opacity: 0.4,
-          }}
-        />
-      </div>
-
       <IsoBlocks className="hidden lg:block absolute right-[4vw] top-[8%] w-[22vw] max-w-[360px] opacity-90 pointer-events-none" />
 
       <div className="eyebrow mb-10 md:mb-16 flex items-center gap-3">
@@ -98,7 +65,7 @@ export default function CTASection() {
           <span className="block">{t("cta.l1")}</span>
         </span>
         <span className="block overflow-hidden pb-[0.08em]">
-          <span className="block italic text-stacked-shadow">{t("cta.l2")}</span>
+          <span className="block"><MetalAccent>{t("cta.l2")}</MetalAccent></span>
         </span>
       </h2>
 

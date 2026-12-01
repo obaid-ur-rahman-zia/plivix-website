@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import MetalAccent from "@/components/effects/MetalAccent";
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useTheme } from "@/components/theme/ThemeProvider";
+
+// Distortion waves (libraries.dev): the sent form turns into the confirmation.
+const DistortionWave = dynamic(() => import("distortion-waves").then((m) => m.DistortionWave), { ssr: false });
 import emailjs from "emailjs-com";
 import { useSiteSettings } from "@/components/SiteSettingsContext";
 import { useI18n } from "@/components/I18nProvider";
@@ -13,6 +19,8 @@ const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "fnuDw7
 export default function ContactPage() {
   const site = useSiteSettings();
   const { t } = useI18n();
+  const { resolved: theme } = useTheme();
+  const sendRef = useRef(null);
   const SERVICE_OPTIONS = t("contact.serviceOpts");
   const BUDGETS = t("contact.budgetOpts");
   const contactMethods = useMemo(() => {
@@ -99,7 +107,7 @@ export default function ContactPage() {
         </div>
         <h1 className="heading-xl text-[var(--color-fg)] max-w-[18ch]">
           {t("contact.h1a")}{" "}
-          <span className="italic text-heading-accent">{t("contact.h1b")}</span>.
+          <MetalAccent>{t("contact.h1b")}</MetalAccent>.
         </h1>
         <p className="mt-10 max-w-[56ch] text-lg text-[var(--color-fg-muted)] leading-relaxed">
           {t("contact.lead")}
@@ -110,8 +118,12 @@ export default function ContactPage() {
         <div className="grid grid-cols-12 gap-10 md:gap-16">
           {/* Form */}
           <div className="col-span-12 md:col-span-8">
-            {status.submitted ? (
-              <div role="status" className="border border-[var(--color-line-strong)] rounded-2xl p-8 md:p-12">
+            <DistortionWave
+              revealed={status.submitted}
+              source={sendRef}
+              palette={theme === "light" ? "#2C2167" : "#D4CBFF"}
+              revealedContent={
+              <div role="status" className="h-full border border-[var(--color-line-strong)] rounded-2xl p-8 md:p-12 bg-[var(--color-bg)]">
                 <div className="w-12 h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] flex items-center justify-center text-xl mb-6" aria-hidden>
                   ✓
                 </div>
@@ -123,8 +135,9 @@ export default function ContactPage() {
                 </p>
                 <p className="mt-6 font-mono text-xs text-[var(--color-fg-muted)]">{formData.email}</p>
               </div>
-            ) : (
-              <form onSubmit={onSubmit} className="flex flex-col gap-6">
+              }
+            >
+              <form onSubmit={onSubmit} aria-hidden={status.submitted || undefined} className="flex flex-col gap-6 bg-[var(--color-bg)]">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Field
                     label={t("contact.name")}
@@ -200,6 +213,7 @@ export default function ContactPage() {
 
                 <div className="pt-4">
                   <button
+                    ref={sendRef}
                     type="submit"
                     disabled={status.loading}
                     data-cursor="hover"
@@ -210,7 +224,7 @@ export default function ContactPage() {
                   </button>
                 </div>
               </form>
-            )}
+            </DistortionWave>
           </div>
 
           {/* Contact info */}
