@@ -10,9 +10,9 @@ export default async function sitemap() {
     ["/solutions", 0.9],
     ["/services", 0.9],
     ["/pricing", 0.9],
-    ["/portfolio", 0.8],
-    ["/about", 0.6],
+    ["/about", 0.8],
     ["/contact", 0.8],
+    ["/portfolio", 0.6],
     ["/internships", 0.4],
     ["/privacy", 0.2],
     ["/terms", 0.2],
@@ -24,7 +24,9 @@ export default async function sitemap() {
       url: `${BASE}/portfolio/${p.slug}`,
       lastModified: p.updated_at ? new Date(p.updated_at) : now,
       changeFrequency: "monthly",
-      priority: 0.6,
+      // Case studies rank below the main pages so search engines favour
+      // Products, Services, Pricing and About as sitelinks.
+      priority: 0.3,
     }));
   } catch {}
   return [...pages, ...projects];

@@ -95,7 +95,7 @@ export default function CTASection() {
         className="font-display text-[clamp(2.5rem,11vw,11rem)] leading-[0.95] tracking-[-0.045em] text-[var(--color-fg)]"
       >
         <span className="block overflow-hidden pb-[0.08em]">
-          <span className="block">{t("cta.l1")}</span>
+          <span className="block">{t("cta.l1")}{" "}</span>
         </span>
         <span className="block overflow-hidden pb-[0.08em]">
           <span className="block italic text-stacked-shadow">{t("cta.l2")}</span>

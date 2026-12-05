@@ -154,7 +154,7 @@ export default function Hero() {
           <div className="flex flex-col justify-start lg:justify-center gap-4 sm:gap-5 md:gap-6 py-2 sm:py-4 md:py-6 min-h-0 max-lg:flex-none lg:flex-1">
             <h1 className="font-display font-semibold text-[var(--color-fg)] tracking-[-0.035em] text-[clamp(2rem,min(5.6vw,9.5svh),4.75rem)] flex flex-col gap-[0.12em] shrink-0 [line-height:1.02]">
               <span className="block overflow-hidden py-[0.04em] [line-height:inherit]">
-                <span className="hero-line block [line-height:inherit]">{t("hero.line1")}</span>
+                <span className="hero-line block [line-height:inherit]">{t("hero.line1")}{" "}</span>
               </span>
               <span className="block overflow-hidden py-[0.04em] [line-height:inherit]">
                 <span className="hero-line block [line-height:inherit]">
