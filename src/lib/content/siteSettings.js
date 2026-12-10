@@ -8,8 +8,9 @@ export const defaultSiteSettings = {
   address: "",
   location_tagline: "" /* empty = bilingual default from i18n */,
   hours: "",
-  phone_bd: "+880 1641 682637",
-  phone_pk: "+92 370 6014905",
+  // Phone numbers are not shown on the site for now.
+  phone_bd: "",
+  phone_pk: "",
   socials: {
     linkedin: "https://www.linkedin.com/company/plivix",
     instagram: "https://www.instagram.com/plivix.technologies/",

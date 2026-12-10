@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Inter, Space_Grotesk, JetBrains_Mono, Noto_Sans_Bengali } from "next/font/google";
+import { Inter, Space_Grotesk, JetBrains_Mono, Noto_Sans_Bengali, Noto_Sans_Arabic } from "next/font/google";
 import LoadingMonitor from "../components/LoadingMonitor";
 import { LoadingProvider } from "../components/LoadingContext";
 import SmoothScroll from "../components/SmoothScroll";
@@ -9,7 +9,8 @@ import ThemeScript from "../components/theme/ThemeScript";
 import { SiteSettingsProvider } from "../components/SiteSettingsContext";
 import { I18nProvider } from "../components/I18nProvider";
 import { getLocale } from "@/lib/i18n/server";
-import { getSiteSettings } from "@/lib/supabase/queries";
+import { dirOf } from "@/lib/i18n/config";
+import { getHomeContent, getSiteSettings } from "@/lib/supabase/queries";
 import { sameAsFromSocials } from "@/lib/siteSocials";
 import Script from "next/script";
 
@@ -47,6 +48,15 @@ const notoBengali = Noto_Sans_Bengali({
   preload: false,
 });
 
+// Arabic — only applied when <html lang="ar">; not preloaded for others.
+const notoArabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  variable: "--font-arabic",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  preload: false,
+});
+
 export const viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
@@ -60,13 +70,9 @@ export const metadata = {
   metadataBase: new URL("https://www.plivix-tech.com"),
   title: "Plivix Technologies — ERP, web, mobile & AI software",
   description:
-    "ERP, management systems, AI, websites and mobile apps for businesses in Bangladesh, Pakistan and worldwide. Fixed-price quotes from Plivix Technologies.",
+    "ERP, management systems, AI, websites and mobile apps for businesses worldwide. Fixed-price quotes from Plivix Technologies.",
   keywords: [
-    "ERP software Bangladesh",
     "ERP development",
-    "software company Bangladesh",
-    "software company Pakistan",
-    "ERP software Pakistan",
     "custom software pricing",
     "Plivix",
     "Plivix Technologies",
@@ -85,7 +91,7 @@ export const metadata = {
     url: "https://www.plivix-tech.com",
     type: "website",
     locale: "en_US",
-    alternateLocale: ["bn_BD"],
+    alternateLocale: ["bn_BD", "ar_SA", "zh_CN"],
     siteName: "Plivix Technologies",
     // Image file must match width/height exactly (WhatsApp/Facebook reject mismatches).
     images: [
@@ -131,11 +137,13 @@ export default async function RootLayout({ children }) {
   const siteSettings = await getSiteSettings();
   const sameAs = sameAsFromSocials(siteSettings.socials);
   const locale = await getLocale();
+  const { copy } = await getHomeContent();
 
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} ${notoBengali.variable}`}
+      dir={dirOf(locale)}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} ${notoBengali.variable} ${notoArabic.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -159,21 +167,12 @@ export default async function RootLayout({ children }) {
                 "AI automation",
                 "Data analytics",
               ],
-              knowsLanguage: ["en", "bn", "ur"],
+              knowsLanguage: ["en", "bn", "ar", "zh"],
               name: "Plivix Technologies",
               url: "https://www.plivix-tech.com",
               logo: "https://www.plivix-tech.com/icon-512.png",
               email: siteSettings.contact_email,
-              contactPoint: [
-                { "@type": "ContactPoint", contactType: "sales", telephone: siteSettings.phone_bd, areaServed: "BD", availableLanguage: ["en", "bn"] },
-                { "@type": "ContactPoint", contactType: "sales", telephone: siteSettings.phone_pk, areaServed: "PK", availableLanguage: ["en", "ur"] },
-              ],
-              areaServed: ["Bangladesh", "Pakistan", "Worldwide"],
-              address: { "@type": "PostalAddress", addressCountry: "BD" },
-              location: [
-                { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "BD" } },
-                { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "PK" } },
-              ],
+              areaServed: "Worldwide",
               ...(sameAs.length > 0 ? { sameAs } : {}),
               description:
                 "Plivix Technologies builds ERP and management systems, web platforms, mobile apps and AI automation. The name stands for PLI (Progress, Logic & Innovation) and VIX (Vision, Intelligence & X).",
@@ -189,13 +188,14 @@ export default async function RootLayout({ children }) {
               "@id": "https://www.plivix-tech.com/#website",
               url: "https://www.plivix-tech.com",
               name: "Plivix Technologies",
-              inLanguage: ["en", "bn"],
+              inLanguage: ["en", "bn", "ar", "zh"],
               publisher: { "@id": "https://www.plivix-tech.com/#org" },
             }),
           }}
         />
       </head>
-      <body>
+      {/* suppressHydrationWarning: browser extensions (e.g. ClickUp) add classes to <body> before React loads */}
+      <body suppressHydrationWarning>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:bg-[var(--color-accent)] focus:text-[var(--color-on-accent)] focus:px-4 focus:py-2 focus:rounded"
@@ -203,13 +203,13 @@ export default async function RootLayout({ children }) {
           Skip to content
         </a>
         <SiteSettingsProvider value={siteSettings}>
-          <I18nProvider locale={locale}>
+          <I18nProvider locale={locale} overrides={copy[locale]} fallbackOverrides={copy.en}>
           <ThemeProvider>
             <LoadingProvider>
               <GsapBootstrap />
               <SmoothScroll>
                 <LoadingMonitor />
-                <div id="root" className="w-full overflow-x-hidden">
+                <div id="root" className="w-full" style={{ overflowX: "clip" }}>
                   {children}
                 </div>
               </SmoothScroll>
