@@ -21,7 +21,9 @@ function ScrollToTopOnRoute() {
   const lenis = useLenis();
 
   // Same-page section links ("/#work" while on "/"): glide there with Lenis
-  // instead of letting the router jump.
+  // instead of letting the router jump. Capture phase: this runs before
+  // next/link's own click handler, which then sees defaultPrevented and
+  // leaves the scroll to us (in the bubble phase Link would jump first).
   useEffect(() => {
     const onClick = (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -37,8 +39,8 @@ function ScrollToTopOnRoute() {
       else (target || document.body).scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
       history.replaceState(null, "", url.hash || url.pathname);
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, [lenis]);
 
   useEffect(() => {

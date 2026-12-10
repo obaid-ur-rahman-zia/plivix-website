@@ -219,6 +219,19 @@ const en = {
     "terms": "Terms",
     "rights": "All rights reserved."
   },
+  assistant: {
+    name: "Plivix assistant",
+    sub: "Ask anything about Plivix",
+    open: "Chat with the Plivix assistant",
+    close: "Close chat",
+    hello: "Hi! Ask me about our services, prices or how a project works.",
+    placeholder: "Ask a question…",
+    send: "Send",
+    thinking: "Thinking…",
+    error: "Sorry, something went wrong. Please try again or use the contact form.",
+    suggestions: ["What do you build?", "How much does a website cost?", "How long does an ERP take?"],
+    note: "AI answers can be wrong. For a quote, use the contact form.",
+  },
   teamPage: {
     eyebrow: "Team",
     title1: "The people",
@@ -778,6 +791,19 @@ const bn = {
     "privacy": "গোপনীয়তা",
     "terms": "শর্তাবলি",
     "rights": "সর্বস্বত্ব সংরক্ষিত।"
+  },
+  assistant: {
+    name: "Plivix অ্যাসিস্ট্যান্ট",
+    sub: "Plivix সম্পর্কে যা খুশি জিজ্ঞেস করুন",
+    open: "Plivix অ্যাসিস্ট্যান্টের সাথে চ্যাট করুন",
+    close: "চ্যাট বন্ধ করুন",
+    hello: "হ্যালো! আমাদের সার্ভিস, দাম বা প্রজেক্ট কীভাবে চলে, জিজ্ঞেস করুন।",
+    placeholder: "প্রশ্ন লিখুন…",
+    send: "পাঠান",
+    thinking: "ভাবছি…",
+    error: "দুঃখিত, সমস্যা হয়েছে। আবার চেষ্টা করুন বা কন্টাক্ট ফর্ম ব্যবহার করুন।",
+    suggestions: ["আপনারা কী বানান?", "ওয়েবসাইটের খরচ কত?", "ERP বানাতে কত সময় লাগে?"],
+    note: "AI-এর উত্তর ভুল হতে পারে। কোটের জন্য কন্টাক্ট ফর্ম ব্যবহার করুন।",
   },
   teamPage: {
     eyebrow: "টিম",

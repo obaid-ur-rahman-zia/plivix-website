@@ -489,7 +489,7 @@ export default function SiteNav() {
             className="relative h-[54px] rounded-full p-[6px]"
             style={{ background: segBg(mobRects) }}
           >
-            <Link href="/#contact-form" className="group flex h-full items-center gap-1 outline-none">
+            <Link href="/#contact-form" onClick={() => setOpen(false)} className="group flex h-full items-center gap-1 outline-none">
               <span
                 className="plx-glassbtn hidden h-full items-center rounded-full px-4 text-[13px] font-semibold sm:flex"
               >
@@ -550,6 +550,7 @@ export default function SiteNav() {
                   <li key={href}>
                     <Link
                       href={href}
+                      onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[17px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 ${
                         active ? "bg-white text-[#0c0c0e]" : "text-white/75 hover:bg-white/[0.06] hover:text-white"

@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Inter, Space_Grotesk, JetBrains_Mono, Noto_Sans_Bengali, Noto_Sans_Arabic } from "next/font/google";
+import { Inter, Outfit, Space_Grotesk, JetBrains_Mono, Noto_Sans_Bengali, Noto_Sans_Arabic } from "next/font/google";
 import LoadingMonitor from "../components/LoadingMonitor";
 import { LoadingProvider } from "../components/LoadingContext";
 import SmoothScroll from "../components/SmoothScroll";
@@ -21,6 +21,14 @@ const inter = Inter({
   display: "swap",
   weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
+});
+
+// Headings on the redesigned site: Outfit, a heavy geometric sans.
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+  weight: ["500", "600", "700", "800"],
 });
 
 // Display — Space Grotesk. Modern, slightly characterful tech sans.
@@ -143,7 +151,7 @@ export default async function RootLayout({ children }) {
     <html
       lang={locale}
       dir={dirOf(locale)}
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} ${notoBengali.variable} ${notoArabic.variable}`}
+      className={`${inter.variable} ${outfit.variable} ${spaceGrotesk.variable} ${jetbrains.variable} ${notoBengali.variable} ${notoArabic.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -888,3 +888,14 @@ html[data-seen] [data-loader] { display: none !important; }
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
 }
+
+/* ---------------------------------------------------------------
+   Headings: Outfit (geometric, heavy) for Latin text. Other scripts
+   fall through to their own fonts glyph by glyph; Bangla, Arabic and
+   Chinese pages put their script font first.
+---------------------------------------------------------------- */
+:root { --font-heading: var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
+:root[lang="bn"] { --font-heading: var(--font-outfit), var(--font-bengali), sans-serif; }
+:root[lang="ar"] { --font-heading: var(--font-arabic), var(--font-inter), sans-serif; }
+:root[lang="zh"] { --font-heading: var(--font-outfit), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+h1, h2, h3, .font-heading { font-family: var(--font-heading); }

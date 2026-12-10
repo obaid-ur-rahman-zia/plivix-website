@@ -213,6 +213,19 @@ export const zh = {
     "terms": "条款",
     "rights": "保留所有权利。"
   },
+  assistant: {
+    name: "Plivix 助手",
+    sub: "关于 Plivix 的任何问题都可以问",
+    open: "与 Plivix 助手聊天",
+    close: "关闭聊天",
+    hello: "您好！可以问我我们的服务、价格或项目流程。",
+    placeholder: "输入您的问题…",
+    send: "发送",
+    thinking: "思考中…",
+    error: "抱歉，出了点问题。请重试或使用联系表单。",
+    suggestions: ["你们做什么？", "网站多少钱？", "ERP 需要多长时间？"],
+    note: "AI 回答可能有误。如需报价，请使用联系表单。",
+  },
   teamPage: {
     eyebrow: "团队",
     title1: "Plivix",
