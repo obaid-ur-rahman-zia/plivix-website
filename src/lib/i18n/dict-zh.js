@@ -214,6 +214,9 @@ export const zh = {
     "rights": "保留所有权利。"
   },
   assistant: {
+    leadSent: "谢谢，{name}！我已把您的信息发给团队，我们会在一个工作日内给您发邮件。",
+    leadFail: "暂时无法发送您的信息。请发邮件至 {email} 或使用联系表单。",
+    leadSending: "正在发送您的信息…",
     name: "Plivix 助手",
     sub: "关于 Plivix 的任何问题都可以问",
     open: "与 Plivix 助手聊天",

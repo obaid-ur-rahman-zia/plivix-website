@@ -10,8 +10,6 @@ import { useScroll, useTransform, motion } from "motion/react";
  * scrolls through the viewport, while the title lifts.
  */
 export const ContainerScroll = ({ titleComponent, children, fit = false }) => {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: containerRef });
   const [isMobile, setIsMobile] = React.useState(false);
 
   React.useEffect(() => {
@@ -21,15 +19,34 @@ export const ContainerScroll = ({ titleComponent, children, fit = false }) => {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  const scaleDimensions = () => (isMobile ? [0.7, 0.9] : [1.05, 1]);
+  // remount on a layout switch: each layout has its own scroll range
+  return (
+    <ScrollStage key={isMobile ? "m" : "d"} isMobile={isMobile} fit={fit} titleComponent={titleComponent}>
+      {children}
+    </ScrollStage>
+  );
+};
 
-  const rotate = useTransform(scrollYProgress, [0, 1], [20, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], scaleDimensions());
-  const translate = useTransform(scrollYProgress, [0, 1], [0, -100]);
+function ScrollStage({ isMobile, fit, titleComponent, children }) {
+  const containerRef = useRef(null);
+  // Desktop: the original Aceternity range (tilt resolves while the tall
+  // section scrolls past the top). Phones: 0 when the section enters at the
+  // bottom, 1 when its middle reaches the middle, so the card is flat by
+  // the time it is in view (the desktop range left it tilted there).
+  const { scrollYProgress } = useScroll(
+    isMobile ? { target: containerRef, offset: ["start end", "center center"] } : { target: containerRef }
+  );
+
+  const rotate = useTransform(scrollYProgress, [0, 1], [isMobile ? 16 : 20, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], isMobile ? [0.88, 1] : [1.05, 1]);
+  const translate = useTransform(scrollYProgress, [0, 1], [0, isMobile ? -30 : -100]);
 
   return (
-    <div className={`relative flex items-center justify-center p-2 md:p-20 ${fit ? "h-[52rem] md:h-[68rem]" : "h-[60rem] md:h-[80rem]"}`} ref={containerRef}>
-      <div className="relative w-full py-10 md:py-40" style={{ perspective: "1000px" }}>
+    <div
+      className={`relative flex items-center justify-center px-2 py-8 md:p-20 ${fit ? "md:h-[68rem]" : "h-[44rem] md:h-[80rem]"}`}
+      ref={containerRef}
+    >
+      <div className="relative w-full md:py-40" style={{ perspective: "1000px" }}>
         <Header translate={translate} titleComponent={titleComponent} />
         <Card rotate={rotate} translate={translate} scale={scale} fit={fit}>
           {children}
@@ -37,7 +54,7 @@ export const ContainerScroll = ({ titleComponent, children, fit = false }) => {
       </div>
     </div>
   );
-};
+}
 
 export const Header = ({ translate, titleComponent }) => {
   return (
@@ -55,10 +72,11 @@ export const Card = ({ rotate, scale, children, fit = false }) => {
       style={{
         rotateX: rotate,
         scale,
-        boxShadow:
-          "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
+        // one shadow layer: the original six were repainted every scroll frame
+        boxShadow: "0 30px 60px -28px rgba(0,0,0,0.45)",
+        willChange: "transform",
       }}
-      className={`mx-auto -mt-12 w-full max-w-5xl rounded-[30px] border-4 border-[#6C6C6C] bg-[#222222] p-2 shadow-2xl md:p-6 ${fit ? "" : "h-[30rem] md:h-[40rem]"}`}
+      className={`mx-auto mt-8 w-full max-w-5xl rounded-[22px] border-4 border-[#6C6C6C] bg-[#222222] p-1.5 md:-mt-12 md:rounded-[30px] md:p-6 ${fit ? "" : "h-[30rem] md:h-[40rem]"}`}
     >
       <div className={`w-full overflow-hidden rounded-2xl md:rounded-2xl ${fit ? "" : "h-full bg-gray-100 md:p-4 dark:bg-zinc-900"}`}>{children}</div>
     </motion.div>

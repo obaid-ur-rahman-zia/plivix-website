@@ -13,9 +13,9 @@ import { gsap } from "gsap";
  */
 
 const LINES = 26;
-const POINTS = 110;
+const POINTS = 64; // joined with quadratic curves, so few points still look smooth
 
-export default function Threads({ className = "", style }) {
+export default function Threads({ className = "", style, ...rest }) {
   const wrap = useRef(null);
   const cv = useRef(null);
 
@@ -67,6 +67,8 @@ export default function Threads({ className = "", style }) {
         const a = (dark ? 0.32 : 0.3) * (1 - Math.abs(k) * 1.1);
         ctx.strokeStyle = dark ? `rgba(212,203,255,${a})` : `rgba(91,75,181,${a})`;
         ctx.beginPath();
+        let px = 0;
+        let py = 0;
         for (let p = 0; p <= POINTS; p++) {
           const u = p / POINTS;
           const x = u * w;
@@ -86,9 +88,13 @@ export default function Threads({ className = "", style }) {
             const fall = Math.exp(-(dx * dx) / (2 * sx * sx) - (dy * dy) / (2 * sy * sy));
             y += (dy / (Math.abs(dy) + 24)) * fall * m.on * 26;
           }
+          // curve through the midpoints: smooth, with no corners between points
           if (p === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          else ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+          px = x;
+          py = y;
         }
+        ctx.lineTo(px, py);
         ctx.stroke();
       }
     };
@@ -140,7 +146,7 @@ export default function Threads({ className = "", style }) {
   }, []);
 
   return (
-    <div ref={wrap} aria-hidden className={className} style={style}>
+    <div ref={wrap} aria-hidden className={className} style={style} {...rest}>
       <canvas ref={cv} className="block" />
     </div>
   );

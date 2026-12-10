@@ -35,7 +35,14 @@ function ScrollToTopOnRoute() {
       const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
       if (url.hash && !target) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(target || 0, { offset: target ? NAV_OFFSET : 0, immediate: reduce });
+      if (lenis) {
+        // a link inside the open mobile menu: scrolling is paused there, resume it first
+        if (lenis.isStopped) {
+          lenis.start();
+          document.documentElement.style.overflow = "";
+        }
+        lenis.scrollTo(target || 0, { offset: target ? NAV_OFFSET : 0, immediate: reduce, force: true });
+      }
       else (target || document.body).scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
       history.replaceState(null, "", url.hash || url.pathname);
     };

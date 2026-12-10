@@ -8,6 +8,7 @@ import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
 import { useSiteSettings } from "@/components/SiteSettingsContext";
 import { Eyebrow, revealIn, SECTION_X, WRAP } from "../ui";
+import { sendEnquiry } from "@/lib/site/sendEnquiry";
 
 gsap.registerPlugin(useGSAP);
 
@@ -17,10 +18,6 @@ gsap.registerPlugin(useGSAP);
  * sender (sender template), with the same field names.
  */
 
-const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "service_h5px9eg";
-const EMAILJS_TEMPLATE_OWNER = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_OWNER || "template_s7qxn9l";
-const EMAILJS_TEMPLATE_SENDER = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_SENDER || "template_4rnbj33";
-const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "fnuDw7BBMoDaMZA6t";
 
 const EMPTY = { name: "", email: "", company: "", phone: "", budget: "", service: "", message: "" };
 
@@ -168,9 +165,7 @@ export default function ContactForm() {
     if (!data.name || !data.email || !data.message) return;
     setStatus({ loading: true, sent: false, error: "" });
     try {
-      const { default: emailjs } = await import("emailjs-com");
-      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_OWNER, data, EMAILJS_PUBLIC_KEY);
-      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_SENDER, { name: data.name, email: data.email, title: data.service }, EMAILJS_PUBLIC_KEY);
+      await sendEnquiry(data);
       setStatus({ loading: false, sent: true, error: "" });
       setData(EMPTY);
     } catch {

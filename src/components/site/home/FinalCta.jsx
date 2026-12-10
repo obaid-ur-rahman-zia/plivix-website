@@ -74,9 +74,11 @@ export default function FinalCta() {
         {/* Brand row */}
         <div data-brand data-reveal className="flex items-center justify-between gap-[2vw] py-[clamp(24px,4vw,56px)]">
           <span className="text-[clamp(44px,9.5vw,150px)] font-bold leading-none tracking-[-0.055em]">Plivix</span>
-          <span data-spin className="relative block h-[clamp(40px,7vw,108px)] w-[clamp(24px,4vw,62px)] shrink-0">
-            <Image src="/images/logo/logo-light-theme.png" alt="" fill sizes="62px" className="object-contain [[data-theme=dark]_&]:hidden" />
-            <Image src="/images/logo/logo-dark-theme.png" alt="" fill sizes="62px" className="hidden object-contain [[data-theme=dark]_&]:block" />
+          {/* a still lavender disc, so the spinning mark reads as turning inside it */}
+          <span className="grid aspect-square w-[clamp(64px,11vw,168px)] shrink-0 place-items-center rounded-full bg-[#d4cbff]">
+            <span data-spin className="relative block h-[58%] w-[34%]" style={{ willChange: "transform" }}>
+              <Image src="/images/logo/logo-light-theme.png" alt="" fill sizes="62px" className="object-contain" />
+            </span>
           </span>
           <span className="text-[clamp(44px,9.5vw,150px)] font-bold leading-none tracking-[-0.055em]">Tech</span>
         </div>

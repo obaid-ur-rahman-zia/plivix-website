@@ -4,8 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useLenis } from "lenis/react";
+import { useSiteSettings } from "@/components/SiteSettingsContext";
+import { dirOf } from "@/lib/i18n/config";
 import {
   ArrowRight,
+  ArrowUpRight,
+  X,
   Briefcase,
   Check,
   ChevronDown,
@@ -350,7 +357,11 @@ export default function SiteNav() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && setOpen(false);
-    const onDown = (e) => shellRef.current && !shellRef.current.contains(e.target) && setOpen(false);
+    const onDown = (e) =>
+      shellRef.current &&
+      !shellRef.current.contains(e.target) &&
+      !e.target.closest?.("#site-nav-panel") &&
+      setOpen(false);
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onDown);
     return () => {
@@ -533,43 +544,167 @@ export default function SiteNav() {
           </div>
         </div>
 
-        {/* Panel */}
-        <div
-          id="site-nav-panel"
-          inert={!open}
-          className={`absolute inset-x-0 top-[calc(100%+10px)] origin-top plx-navglass rounded-[26px] border border-white/[0.12] p-2 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            open ? "visible translate-y-0 scale-100 opacity-100" : "invisible -translate-y-2 scale-[0.98] opacity-0"
-          }`}
-          
-        >
-          <nav aria-label="Main">
-            <ul>
-              {LINKS.map(({ href, key, Icon }) => {
-                const active = href === activeHref;
-                return (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      onClick={() => setOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[17px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 ${
-                        active ? "bg-white text-[#0c0c0e]" : "text-white/75 hover:bg-white/[0.06] hover:text-white"
-                      }`}
-                    >
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden />
-                      {t(`nav.${key}`)}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-          <div className="mt-2 flex items-center justify-between border-t border-white/[0.08] px-2 pt-2">
-            <MobilePrefs />
-          </div>
-        </div>
+        <MobileDrawer open={open} onClose={() => setOpen(false)} activeHref={activeHref} />
       </div>
     </header>
+  );
+}
+
+/* ---------------- Mobile drawer ----------------
+   Slides in from the side (the end side: right, or left in RTL) over a
+   dimmed page. Links stagger in large and numbered; preferences and the
+   quote button sit at the bottom. Rendered into <body> so no transformed
+   ancestor can trap its fixed position. Page scroll is paused while open. */
+const drawerSpring = { type: "spring", stiffness: 300, damping: 34, mass: 0.9 };
+
+function MobileDrawer({ open, onClose, activeHref }) {
+  const { t, locale } = useI18n();
+  const settings = useSiteSettings();
+  const lenis = useLenis();
+  const reduce = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const closeRef = useRef(null);
+  const rtl = dirOf(locale) === "rtl";
+  const off = rtl ? "-100%" : "100%";
+
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!open) return;
+    lenis?.stop();
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const f = setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 200);
+    return () => {
+      clearTimeout(f);
+      lenis?.start();
+      document.documentElement.style.overflow = prev;
+    };
+  }, [open, lenis]);
+
+  if (!mounted) return null;
+
+  const list = {
+    hidden: {},
+    show: { transition: { staggerChildren: reduce ? 0 : 0.055, delayChildren: reduce ? 0 : 0.12 } },
+  };
+  const item = {
+    hidden: { opacity: 0, x: reduce ? 0 : rtl ? -40 : 40 },
+    show: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
+  };
+
+  return createPortal(
+    <AnimatePresence>
+      {open ? (
+        <div key="drawer" className="fixed inset-0 z-[80] xl:hidden" dir={rtl ? "rtl" : "ltr"}>
+          <motion.button
+            type="button"
+            aria-label={t("nav.menuClose")}
+            tabIndex={-1}
+            onClick={onClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="absolute inset-0 cursor-default bg-black/60"
+          />
+          <motion.aside
+            id="site-nav-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={{ x: reduce ? 0 : off, opacity: reduce ? 0 : 1 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: reduce ? 0 : off, opacity: reduce ? 0 : 1, transition: { duration: 0.32, ease: [0.55, 0, 0.75, 0] } }}
+            transition={drawerSpring}
+            className="absolute inset-y-0 end-0 flex w-[min(88vw,400px)] flex-col overflow-hidden rounded-s-[30px] border-s border-white/10 bg-[#0c0b10] text-white shadow-[0_0_80px_rgba(0,0,0,0.6)]"
+            style={{ willChange: "transform" }}
+          >
+            {/* lavender light in the corner */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -top-24 end-[-30%] h-72 w-[90%] rounded-full"
+              style={{ background: "radial-gradient(closest-side, rgba(212,203,255,0.18), transparent)" }}
+            />
+
+            <div className="relative flex items-center justify-between px-6 pb-2 pt-6">
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/40">Menu</span>
+              <motion.button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                aria-label={t("nav.menuClose")}
+                initial={{ rotate: -90, scale: 0.6, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 400, damping: 24, delay: 0.1 }}
+                whileTap={{ scale: 0.9 }}
+                className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.06] text-white outline-none ring-1 ring-white/10 focus-visible:ring-2 focus-visible:ring-[#d4cbff]"
+              >
+                <X className="h-5 w-5" aria-hidden />
+              </motion.button>
+            </div>
+
+            <nav aria-label="Main" className="relative flex-1 overflow-y-auto px-4 pt-4" data-lenis-prevent>
+              <motion.ul variants={list} initial="hidden" animate="show">
+                {LINKS.map(({ href, key }, i) => {
+                  const active = href === activeHref;
+                  return (
+                    <motion.li key={href} variants={item} className="border-b border-white/[0.06]">
+                      <Link
+                        href={href}
+                        onClick={onClose}
+                        aria-current={active ? "page" : undefined}
+                        className="group flex items-center gap-4 rounded-2xl px-2 py-4 outline-none focus-visible:ring-2 focus-visible:ring-[#d4cbff]"
+                      >
+                        <span className="w-6 font-mono text-[11px] text-white/35">{String(i + 1).padStart(2, "0")}</span>
+                        <span
+                          className={`flex-1 font-[family-name:var(--font-heading)] text-[clamp(28px,8.5vw,38px)] font-semibold leading-none tracking-[-0.03em] transition-[color,transform] duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
+                            active ? "text-[#d4cbff]" : "text-white/85 group-hover:text-white"
+                          }`}
+                        >
+                          {t(`nav.${key}`)}
+                        </span>
+                        {active ? (
+                          <motion.span layoutId="drawer-dot" className="h-2 w-2 rounded-full bg-[#d4cbff]" />
+                        ) : (
+                          <ArrowUpRight className="h-5 w-5 text-white/25 transition-[color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white rtl:-scale-x-100" aria-hidden />
+                        )}
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </motion.ul>
+            </nav>
+
+            <motion.div
+              initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30, delay: reduce ? 0 : 0.35 }}
+              className="relative space-y-4 px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-4"
+            >
+              <Link
+                href="/#contact-form"
+                onClick={onClose}
+                className="group flex items-center justify-between rounded-full bg-[#d4cbff] py-2 pe-2 ps-6 text-[15px] font-semibold text-[#140f30] outline-none transition-transform active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white"
+              >
+                {t("nav.talk")}
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-[#140f30] text-[#d4cbff] transition-transform duration-300 group-hover:rotate-[-45deg] rtl:group-hover:rotate-45">
+                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+                </span>
+              </Link>
+              {settings?.contact_email ? (
+                <a href={`mailto:${settings.contact_email}`} className="block text-center text-[13px] text-white/50 outline-none hover:text-white focus-visible:underline">
+                  {settings.contact_email}
+                </a>
+              ) : null}
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] pt-4">
+                <MobilePrefs />
+              </div>
+            </motion.div>
+          </motion.aside>
+        </div>
+      ) : null}
+    </AnimatePresence>,
+    document.body
   );
 }
 

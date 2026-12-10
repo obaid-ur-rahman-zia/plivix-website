@@ -5,6 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUp, ArrowUpRight, RotateCcw, X } from "lucide-react";
 import { BotAvatar } from "bot-avatars";
 import { useI18n } from "@/components/I18nProvider";
+import { useSiteSettings } from "@/components/SiteSettingsContext";
+import { EMAIL_RE, sendEnquiry } from "@/lib/site/sendEnquiry";
 
 /**
  * The Plivix assistant: a bot avatar in the bottom-right corner opens a
@@ -18,9 +20,12 @@ import { useI18n } from "@/components/I18nProvider";
  * gets plain fades.
  */
 
+// Plivix lavender body (the type's own colour is blue)
 const BOT = "clover";
+const LOOK = { color: "#c9bcff", saturation: 1.1, brightness: 1.05 };
 const NUDGE_KEY = "plx_asst_nudged";
 const spring = { type: "spring", stiffness: 420, damping: 34 };
+const LEAD_MARK = "\u001e"; // the API appends a lead (JSON) after this mark
 
 const panelV = {
   closed: { clipPath: "circle(0% at 100% 100%)", opacity: 0.6 },
@@ -52,6 +57,7 @@ export default function Assistant() {
   const { t, locale } = useI18n();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(false);
   const [nudge, setNudge] = useState(false);
   const [msgs, setMsgs] = useState([]); // { role, content }
   const [input, setInput] = useState("");
@@ -59,6 +65,8 @@ export default function Assistant() {
   const list = useRef(null);
   const field = useRef(null);
   const abort = useRef(null);
+  const leadSent = useRef(false);
+  const site = useSiteSettings();
 
   // one gentle "ask me" bubble per session, a few seconds after load
   useEffect(() => {
@@ -120,19 +128,58 @@ export default function Assistant() {
       }
       const reader = res.body.getReader();
       const dec = new TextDecoder();
-      let out = "";
+      let raw = "";
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
-        out += dec.decode(value, { stream: true });
-        setMsgs([...next, { role: "assistant", content: out }]);
+        raw += dec.decode(value, { stream: true });
+        setMsgs([...next, { role: "assistant", content: raw.split(LEAD_MARK)[0] }]);
       }
-      if (!out.trim()) setMsgs([...next, { role: "assistant", content: t("assistant.error") }]);
+      const [text, leadJson] = raw.split(LEAD_MARK);
+      let lead = null;
+      try {
+        lead = leadJson ? JSON.parse(leadJson) : null;
+      } catch {}
+      if (lead) {
+        await handleLead(lead, [...next, ...(text.trim() ? [{ role: "assistant", content: text }] : [])]);
+      } else if (!text.trim()) {
+        setMsgs([...next, { role: "assistant", content: t("assistant.error") }]);
+      }
     } catch (e) {
       if (e.name !== "AbortError") setMsgs([...next, { role: "assistant", content: t("assistant.error") }]);
     } finally {
       setBusy(false);
       abort.current = null;
+    }
+  };
+
+  // The assistant collected a lead: email it to the team (plus a confirmation
+  // to the visitor) through the same EmailJS setup as the contact form.
+  const handleLead = async (lead, convo) => {
+    const say = (content) => setMsgs([...convo, { role: "assistant", content }]);
+    if (leadSent.current) return say(t("assistant.leadSent").replace("{name}", lead.name || ""));
+    if (!lead.name || !EMAIL_RE.test(lead.email || "")) return say(t("assistant.error"));
+    say(t("assistant.leadSending"));
+    const transcript = convo.map((m) => `${m.role === "user" ? "Visitor" : "Assistant"}: ${m.content}`).join("\n");
+    try {
+      await sendEnquiry({
+        name: lead.name,
+        email: lead.email,
+        company: lead.company,
+        phone: lead.phone,
+        service: lead.service,
+        budget: lead.budget,
+        message: `${lead.summary}
+
+(Lead from the website AI assistant, language: ${locale})
+
+--- Chat ---
+${transcript}`,
+      });
+      leadSent.current = true;
+      say(t("assistant.leadSent").replace("{name}", lead.name));
+    } catch {
+      say(t("assistant.leadFail").replace("{email}", site?.contact_email || "contact@plivix-tech.com"));
     }
   };
 
@@ -160,7 +207,7 @@ export default function Assistant() {
             initial={reduce ? { opacity: 0 } : "closed"}
             animate={reduce ? { opacity: 1 } : "open"}
             exit={reduce ? { opacity: 0 } : "exit"}
-            className="relative flex h-[min(580px,calc(100svh-170px))] w-[min(392px,calc(100vw-32px))] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#0f0d14] text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)]"
+            className="relative flex h-[min(580px,calc(100svh-200px))] w-[min(392px,calc(100vw-32px))] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#0f0d14] text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)]"
             style={{ willChange: "clip-path" }}
           >
             {/* soft lavender light at the top */}
@@ -173,7 +220,7 @@ export default function Assistant() {
             {/* header */}
             <motion.header variants={partV} className="relative flex items-center gap-3 px-4 pb-3 pt-4">
               <div className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/[0.05] ring-1 ring-white/10">
-                <BotAvatar type={BOT} size={32} state={busy ? "working" : "default"} aria-hidden="true" />
+                <BotAvatar type={BOT} {...LOOK} size={32} state={busy ? "working" : "default"} paused={!busy} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-[family-name:var(--font-heading)] text-[16px] font-semibold tracking-[-0.01em]">{t("assistant.name")}</p>
@@ -233,7 +280,7 @@ export default function Assistant() {
                 <motion.div variants={partV} className="flex h-full flex-col">
                   <div className="flex flex-col items-center pb-5 pt-3 text-center">
                     <div className="grid h-[104px] w-[104px] place-items-center">
-                      <BotAvatar type={BOT} size={80} aria-hidden="true" />
+                      <BotAvatar type={BOT} {...LOOK} size={80} aria-hidden="true" />
                     </div>
                     <p dir="auto" className="mt-3 max-w-[30ch] text-[15px] leading-relaxed text-white/80">
                       {t("assistant.hello")}
@@ -280,7 +327,7 @@ export default function Assistant() {
                         >
                           {!mine ? (
                             <span className="mb-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/[0.05] ring-1 ring-white/10">
-                              <BotAvatar type={BOT} size={20} paused aria-hidden="true" />
+                              <BotAvatar type={BOT} {...LOOK} size={20} paused aria-hidden="true" />
                             </span>
                           ) : null}
                           <p
@@ -306,7 +353,7 @@ export default function Assistant() {
                         aria-label={t("assistant.thinking")}
                       >
                         <span className="mb-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/[0.05] ring-1 ring-white/10">
-                          <BotAvatar type={BOT} size={20} state="working" aria-hidden="true" />
+                          <BotAvatar type={BOT} {...LOOK} size={20} state="working" aria-hidden="true" />
                         </span>
                         <span className="rounded-[18px] rounded-es-md border border-white/[0.06] bg-white/[0.05] px-4 py-3.5">
                           <Dots />
@@ -384,13 +431,17 @@ export default function Assistant() {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={open ? t("assistant.close") : t("assistant.open")}
+          onPointerEnter={() => setHover(true)}
+          onPointerLeave={() => setHover(false)}
+          onFocus={() => setHover(true)}
+          onBlur={() => setHover(false)}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
           transition={spring}
-          className="relative grid h-[68px] w-[68px] place-items-center rounded-full border border-white/10 bg-[#0f0d14] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.8)] outline-none focus-visible:ring-2 focus-visible:ring-[#d4cbff]"
+          className="relative grid h-[72px] w-[72px] place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#d4cbff]"
         >
           {!open && !reduce ? (
-            <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-[#d4cbff]/40 motion-safe:animate-ping [animation-duration:2.6s]" />
+            <span aria-hidden className="pointer-events-none absolute inset-2 rounded-full ring-1 ring-[#d4cbff]/50 motion-safe:animate-ping [animation-duration:2.6s]" />
           ) : null}
           <AnimatePresence mode="wait" initial={false}>
             {open ? (
@@ -413,7 +464,9 @@ export default function Assistant() {
                 transition={spring}
                 className="grid place-items-center"
               >
-                <BotAvatar type={BOT} size={44} state={busy ? "working" : "default"} aria-hidden="true" />
+                {/* still unless hovered or answering: the fur is redrawn every frame
+                    while it moves, and this button is always on screen */}
+                <BotAvatar type={BOT} {...LOOK} size={64} state={busy ? "working" : "default"} paused={!(hover || busy)} aria-hidden="true" />
               </motion.span>
             )}
           </AnimatePresence>

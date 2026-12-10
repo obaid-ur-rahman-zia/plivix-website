@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { useIntroDone } from "@/lib/site/intro";
 import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
 import { SAMPLES } from "./samples";
@@ -63,11 +64,48 @@ export default function Hero({ photos = [] }) {
   const track = useRef(null);
   const label = useRef(null);
   const dragged = useRef(false);
+  const introDone = useIntroDone();
+  const played = useRef(false);
 
   // Real photos win when present (public/images/hero/*); mockups otherwise.
   const items = photos.length
     ? photos.map((src, i) => ({ key: src, title: "", href: "/#work", photo: src, i }))
     : SAMPLES;
+
+  /* Entrance, once per mount, when the loader's staircase has lifted (or at
+     once when it has already played, e.g. coming back from /team): the
+     headline lines rise out of their masks, the cards rise from the centre
+     outwards, then the copy and buttons. Until then everything waits hidden
+     under the loader. Transform + opacity only; none for reduced motion. */
+  useGSAP(
+    () => {
+      if (played.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const el = root.current;
+      const lines = el.querySelectorAll("[data-line]");
+      const cards = el.querySelectorAll("[data-card-in]");
+      const below = el.querySelectorAll("[data-below] > *");
+      const threads = el.querySelector("[data-threads]");
+      if (!introDone) {
+        gsap.set(lines, { yPercent: 115 });
+        gsap.set(cards, { y: 90, autoAlpha: 0, scale: 0.92 });
+        gsap.set(below, { yPercent: 40, autoAlpha: 0 });
+        if (threads) gsap.set(threads, { autoAlpha: 0 });
+        return;
+      }
+      played.current = true;
+      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+      tl.fromTo(lines, { yPercent: 115 }, { yPercent: 0, duration: 1.1, stagger: 0.12 }, 0.05)
+        .fromTo(
+          cards,
+          { y: 90, autoAlpha: 0, scale: 0.92 },
+          { y: 0, autoAlpha: 1, scale: 1, duration: 1.2, stagger: { amount: 0.5, from: "center" }, clearProps: "transform,opacity,visibility" },
+          0.25
+        )
+        .fromTo(below, { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0.55);
+      if (threads) tl.fromTo(threads, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: "power2.out" }, 0.3);
+    },
+    { scope: root, dependencies: [introDone] }
+  );
 
   useGSAP(
     () => {
@@ -269,12 +307,13 @@ export default function Hero({ photos = [] }) {
   return (
     <section
       ref={root}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-[max(28px,4vh)] pt-[max(92px,12vh)]"
+      className="relative flex min-h-[86svh] flex-col justify-center overflow-hidden pb-[max(20px,3vh)] pt-[max(92px,12vh)] md:min-h-[100svh] md:pb-[max(28px,4vh)]"
     >
       <h1 className="sr-only">{t("heroV2.aria")}</h1>
 
       {/* moving threads behind everything, fading out at the edges */}
       <Threads
+        data-threads
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           WebkitMaskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",

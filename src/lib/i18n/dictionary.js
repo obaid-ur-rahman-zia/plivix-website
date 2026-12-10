@@ -220,6 +220,9 @@ const en = {
     "rights": "All rights reserved."
   },
   assistant: {
+    leadSent: "Thanks, {name}! I've sent your details to the team. You'll get an email from us within one working day.",
+    leadFail: "I couldn't send your details just now. Please email {email} or use the contact form.",
+    leadSending: "Sending your details…",
     name: "Plivix assistant",
     sub: "Ask anything about Plivix",
     open: "Chat with the Plivix assistant",
@@ -793,6 +796,9 @@ const bn = {
     "rights": "সর্বস্বত্ব সংরক্ষিত।"
   },
   assistant: {
+    leadSent: "ধন্যবাদ, {name}! আপনার তথ্য টিমের কাছে পাঠিয়েছি। এক কর্মদিবসের মধ্যে আমরা আপনাকে ইমেইল করব।",
+    leadFail: "এই মুহূর্তে আপনার তথ্য পাঠানো গেল না। দয়া করে {email}-এ ইমেইল করুন বা কন্টাক্ট ফর্ম ব্যবহার করুন।",
+    leadSending: "আপনার তথ্য পাঠানো হচ্ছে…",
     name: "Plivix অ্যাসিস্ট্যান্ট",
     sub: "Plivix সম্পর্কে যা খুশি জিজ্ঞেস করুন",
     open: "Plivix অ্যাসিস্ট্যান্টের সাথে চ্যাট করুন",

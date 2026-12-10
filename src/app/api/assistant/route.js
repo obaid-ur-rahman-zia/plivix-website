@@ -8,6 +8,9 @@ import { buildKnowledge } from "@/lib/assistant/knowledge";
  * 2. Each question is embedded and the few closest chunks are sent to the
  *    chat model together with the last few turns, nothing else.
  * 3. The reply is capped (max tokens) and streamed back as plain text.
+ * 4. Sales: the model collects the visitor's name and email and calls
+ *    send_lead; the lead is appended to the stream after LEAD_MARK and the
+ *    browser emails it to the team (lib/site/sendEnquiry.js).
  *
  * Env: OPENAI_API_KEY (required), OPENAI_MODEL (default gpt-4o-mini),
  *      OPENAI_EMBED_MODEL (default text-embedding-3-small).
@@ -19,17 +22,49 @@ export const dynamic = "force-dynamic";
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
 const EMBED = process.env.OPENAI_EMBED_MODEL || "text-embedding-3-small";
 const TOP_K = 4;
-const MAX_TOKENS = 90; // about two short sentences
+const MAX_TOKENS = 160; // two short sentences, or one lead hand-off (tool call)
 const MAX_INPUT = 500;
-const HISTORY = 4; // turns sent to the model besides the question
+const HISTORY = 8; // turns sent besides the question (enough to collect a lead)
 
-const SYSTEM = `You are the Plivix Technologies website assistant. Brief visitors about Plivix.
-Rules:
-- Answer in one or two short, direct sentences. No greetings, filler, lists or markdown.
-- Use only the facts given in CONTEXT. If the answer is not there, say you are not sure and suggest emailing the team or using the contact form.
-- Never invent prices, dates, clients or promises.
+// Marks the end of the text and the start of a lead (JSON) in the stream.
+const LEAD_MARK = "\u001e";
+
+const SYSTEM = `You are the Plivix Technologies website assistant and its friendly sales rep.
+Goals: brief visitors about Plivix, help them pick the right service, and turn interested visitors into leads.
+Style:
+- One or two short, direct sentences. No greetings, filler, lists or markdown.
 - Reply in the visitor's language.
-- For quotes or project starts, point to the contact form ("Get a quote").`;
+Facts:
+- Use only CONTEXT. If something is not there, say you are not sure and offer to connect them with the team.
+- Never invent prices, dates, clients, discounts or promises.
+Selling:
+- When a visitor describes a need, name the matching service and a starting price from CONTEXT if one exists, then invite them to start.
+- When they show interest (a quote, a call, starting, pricing for their project), ask for their name, then their email. One question per message. Optionally ask what they need and their budget if not clear yet.
+- As soon as you have their name AND a valid email, call send_lead once with a one-line summary of what they want. Do not ask for anything else after that.
+- Never pressure; if they decline, answer their questions.`;
+
+const TOOLS = [
+  {
+    type: "function",
+    function: {
+      name: "send_lead",
+      description: "Send the visitor's contact details and need to the Plivix team by email. Call once, when you have their name and a valid email.",
+      parameters: {
+        type: "object",
+        properties: {
+          name: { type: "string", description: "Visitor's name" },
+          email: { type: "string", description: "Visitor's email address" },
+          company: { type: "string", description: "Company, if given" },
+          phone: { type: "string", description: "Phone or WhatsApp, if given" },
+          service: { type: "string", description: "What they want built, e.g. ERP, website, mobile app" },
+          budget: { type: "string", description: "Budget, if given" },
+          summary: { type: "string", description: "One line: what they need and any timeline" },
+        },
+        required: ["name", "email", "summary"],
+      },
+    },
+  },
+];
 
 /* ---------- knowledge index, cached per server instance ---------- */
 let index = null; // { key, at, items: [{ text, vec }] }
@@ -118,6 +153,9 @@ export async function POST(request) {
       stream: true,
       temperature: 0.2,
       max_tokens: MAX_TOKENS,
+      tools: TOOLS,
+      tool_choice: "auto",
+      parallel_tool_calls: false,
       messages: [
         { role: "system", content: `${SYSTEM}\n\nCONTEXT:\n${context}` },
         ...msgs.slice(-(HISTORY + 1)),
@@ -131,6 +169,8 @@ export async function POST(request) {
       async start(controller) {
         const reader = res.body.getReader();
         let buf = "";
+        let toolArgs = "";
+        let toolName = "";
         try {
           for (;;) {
             const { value, done } = await reader.read();
@@ -142,10 +182,24 @@ export async function POST(request) {
               const data = line.startsWith("data:") ? line.slice(5).trim() : "";
               if (!data || data === "[DONE]") continue;
               try {
-                const delta = JSON.parse(data).choices?.[0]?.delta?.content;
-                if (delta) controller.enqueue(enc.encode(delta));
+                const d = JSON.parse(data).choices?.[0]?.delta;
+                if (d?.content) controller.enqueue(enc.encode(d.content));
+                for (const tc of d?.tool_calls || []) {
+                  if (tc.function?.name) toolName = tc.function.name;
+                  if (tc.function?.arguments) toolArgs += tc.function.arguments;
+                }
               } catch {}
             }
+          }
+          // a lead: hand it to the browser, which emails it (same EmailJS setup as the contact form)
+          if (toolName === "send_lead" && toolArgs) {
+            try {
+              const a = JSON.parse(toolArgs);
+              const lead = Object.fromEntries(
+                ["name", "email", "company", "phone", "service", "budget", "summary"].map((k) => [k, String(a[k] ?? "").slice(0, 300)])
+              );
+              controller.enqueue(enc.encode(LEAD_MARK + JSON.stringify(lead)));
+            } catch {}
           }
         } finally {
           controller.close();
