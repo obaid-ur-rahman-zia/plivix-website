@@ -172,6 +172,14 @@ export default async function RootLayout({ children }) {
               url: "https://www.plivix-tech.com",
               logo: "https://www.plivix-tech.com/icon-512.png",
               email: siteSettings.contact_email,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: "1A Edmundson Street",
+                addressLocality: "Blackburn",
+                addressRegion: "Lancashire",
+                postalCode: "BB2 1QN",
+                addressCountry: "GB",
+              },
               areaServed: "Worldwide",
               ...(sameAs.length > 0 ? { sameAs } : {}),
               description:

@@ -179,6 +179,8 @@ function mergeSiteSettings(row) {
   if (!merged.contact_email || merged.contact_email.trim().toLowerCase() === "hello@plivix-tech.com") {
     merged.contact_email = defaultSiteSettings.contact_email;
   }
+  // an empty CMS address means "use the default", not "no address"
+  if (!String(merged.address || "").trim()) merged.address = defaultSiteSettings.address;
   if (/^remote\s*[·.-]\s*global$/i.test((merged.location_tagline || "").trim())) merged.location_tagline = "";
   if (/utc\+5/i.test(merged.hours || "")) merged.hours = "";
   // Phone numbers are hidden on the public site for now (even if set in the CMS).

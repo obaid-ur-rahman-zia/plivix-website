@@ -102,6 +102,19 @@ export default function SiteFooter({ photos = [] }) {
                 {settings.contact_email}
               </a>
             ) : null}
+            {settings?.address ? (
+              <address className="mt-4 not-italic">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address.replace(/\s*\n\s*/g, ", "))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="block whitespace-pre-line text-[14px] leading-relaxed text-white/70 outline-none transition-colors hover:text-white focus-visible:underline"
+                >
+                  {settings.address}
+                </a>
+              </address>
+            ) : null}
             {phones.map((p) => (
               <a key={p} href={`tel:${p.replace(/[^+\d]/g, "")}`} dir="ltr" className="mt-1.5 block text-[14px] text-white/70 outline-none hover:text-white focus-visible:underline">
                 {p}

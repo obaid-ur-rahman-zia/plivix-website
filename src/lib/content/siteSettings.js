@@ -5,7 +5,7 @@
 export const defaultSiteSettings = {
   id: 1,
   contact_email: "contact@plivix-tech.com",
-  address: "",
+  address: "1A Edmundson Street\nBlackburn, Lancashire\nBB2 1QN",
   location_tagline: "" /* empty = bilingual default from i18n */,
   hours: "",
   // Phone numbers are not shown on the site for now.
