@@ -12,6 +12,9 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "gsap", "@react-three/drei"],
+    // the dev server kept every recompile in memory and ran out after a few
+    // hours of edits (see also --max-old-space-size in the dev script)
+    webpackMemoryOptimizations: true,
   },
   async headers() {
     const security = [

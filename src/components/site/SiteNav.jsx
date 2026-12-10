@@ -9,9 +9,9 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLenis } from "lenis/react";
 import { useSiteSettings } from "@/components/SiteSettingsContext";
 import { dirOf } from "@/lib/i18n/config";
+import { getSocialLinkEntries } from "@/lib/siteSocials";
 import {
   ArrowRight,
-  ArrowUpRight,
   X,
   Briefcase,
   Check,
@@ -551,14 +551,16 @@ export default function SiteNav() {
 }
 
 /* ---------------- Mobile drawer ----------------
-   Slides in from the side (the end side: right, or left in RTL) over a
-   dimmed page. Links stagger in large and numbered; preferences and the
-   quote button sit at the bottom. Rendered into <body> so no transformed
-   ancestor can trap its fixed position. Page scroll is paused while open. */
-const drawerSpring = { type: "spring", stiffness: 300, damping: 34, mass: 0.9 };
+   An editorial side sheet from the end side (right; left in RTL): large
+   words that rise out of their own masks one after another, the current
+   section in lavender, then plain contact text and the preferences.
+   Rendered into <body> so no transformed ancestor can trap its fixed
+   position. Page scroll is paused while it is open. */
+const ease = [0.22, 1, 0.36, 1];
 
 function MobileDrawer({ open, onClose, activeHref }) {
-  const { t, locale } = useI18n();
+  const { t, locale, setLocale } = useI18n();
+  const { theme, setTheme, mounted: themeMounted } = useTheme();
   const settings = useSiteSettings();
   const lenis = useLenis();
   const reduce = useReducedMotion();
@@ -566,6 +568,7 @@ function MobileDrawer({ open, onClose, activeHref }) {
   const closeRef = useRef(null);
   const rtl = dirOf(locale) === "rtl";
   const off = rtl ? "-100%" : "100%";
+  const socials = getSocialLinkEntries(settings?.socials).slice(0, 4);
 
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -573,7 +576,7 @@ function MobileDrawer({ open, onClose, activeHref }) {
     lenis?.stop();
     const prev = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    const f = setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 200);
+    const f = setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 250);
     return () => {
       clearTimeout(f);
       lenis?.start();
@@ -583,14 +586,16 @@ function MobileDrawer({ open, onClose, activeHref }) {
 
   if (!mounted) return null;
 
-  const list = {
-    hidden: {},
-    show: { transition: { staggerChildren: reduce ? 0 : 0.055, delayChildren: reduce ? 0 : 0.12 } },
-  };
-  const item = {
-    hidden: { opacity: 0, x: reduce ? 0 : rtl ? -40 : 40 },
-    show: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
-  };
+  const rise = (i) => ({
+    initial: { yPercent: reduce ? 0 : 110, opacity: reduce ? 0 : 1 },
+    animate: { yPercent: 0, opacity: 1, transition: { duration: 0.8, ease, delay: reduce ? 0 : 0.18 + i * 0.06 } },
+    exit: { yPercent: reduce ? 0 : 110, opacity: reduce ? 0 : 1, transition: { duration: 0.25, ease: [0.55, 0, 0.75, 0] } },
+  });
+  const fade = (d) => ({
+    initial: { opacity: 0, y: reduce ? 0 : 12 },
+    animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease, delay: reduce ? 0 : d } },
+  });
+  const small = "text-[13px] text-white/45 outline-none transition-colors hover:text-white focus-visible:text-white";
 
   return createPortal(
     <AnimatePresence>
@@ -603,9 +608,9 @@ function MobileDrawer({ open, onClose, activeHref }) {
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="absolute inset-0 cursor-default bg-black/60"
+            exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.1 } }}
+            transition={{ duration: 0.35 }}
+            className="absolute inset-0 cursor-default bg-black/55"
           />
           <motion.aside
             id="site-nav-panel"
@@ -613,91 +618,110 @@ function MobileDrawer({ open, onClose, activeHref }) {
             aria-modal="true"
             aria-label="Menu"
             initial={{ x: reduce ? 0 : off, opacity: reduce ? 0 : 1 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: reduce ? 0 : off, opacity: reduce ? 0 : 1, transition: { duration: 0.32, ease: [0.55, 0, 0.75, 0] } }}
-            transition={drawerSpring}
-            className="absolute inset-y-0 end-0 flex w-[min(88vw,400px)] flex-col overflow-hidden rounded-s-[30px] border-s border-white/10 bg-[#0c0b10] text-white shadow-[0_0_80px_rgba(0,0,0,0.6)]"
+            animate={{ x: 0, opacity: 1, transition: { duration: 0.6, ease } }}
+            exit={{ x: reduce ? 0 : off, opacity: reduce ? 0 : 1, transition: { duration: 0.4, ease: [0.55, 0, 0.75, 0], delay: 0.08 } }}
+            className="absolute inset-y-0 end-0 flex w-[min(90vw,420px)] flex-col bg-[#0b0a0e] text-white"
             style={{ willChange: "transform" }}
           >
-            {/* lavender light in the corner */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-24 end-[-30%] h-72 w-[90%] rounded-full"
-              style={{ background: "radial-gradient(closest-side, rgba(212,203,255,0.18), transparent)" }}
-            />
-
-            <div className="relative flex items-center justify-between px-6 pb-2 pt-6">
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/40">Menu</span>
-              <motion.button
+            <div className="flex items-center justify-between px-7 pt-7">
+              <Image src="/images/logo/logo-dark-theme.png" alt="Plivix" width={22} height={36} className="h-7 w-auto brightness-0 invert" />
+              <button
                 ref={closeRef}
                 type="button"
                 onClick={onClose}
-                aria-label={t("nav.menuClose")}
-                initial={{ rotate: -90, scale: 0.6, opacity: 0 }}
-                animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 24, delay: 0.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.06] text-white outline-none ring-1 ring-white/10 focus-visible:ring-2 focus-visible:ring-[#d4cbff]"
+                className="group flex items-center gap-2 text-[13px] text-white/60 outline-none transition-colors hover:text-white focus-visible:text-white"
               >
-                <X className="h-5 w-5" aria-hidden />
-              </motion.button>
+                {t("nav.menuClose")}
+                <X className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" aria-hidden />
+              </button>
             </div>
 
-            <nav aria-label="Main" className="relative flex-1 overflow-y-auto px-4 pt-4" data-lenis-prevent>
-              <motion.ul variants={list} initial="hidden" animate="show">
+            <nav aria-label="Main" className="flex flex-1 flex-col justify-center px-7" data-lenis-prevent>
+              <ul className="space-y-1">
                 {LINKS.map(({ href, key }, i) => {
                   const active = href === activeHref;
                   return (
-                    <motion.li key={href} variants={item} className="border-b border-white/[0.06]">
-                      <Link
-                        href={href}
-                        onClick={onClose}
-                        aria-current={active ? "page" : undefined}
-                        className="group flex items-center gap-4 rounded-2xl px-2 py-4 outline-none focus-visible:ring-2 focus-visible:ring-[#d4cbff]"
-                      >
-                        <span className="w-6 font-mono text-[11px] text-white/35">{String(i + 1).padStart(2, "0")}</span>
-                        <span
-                          className={`flex-1 font-[family-name:var(--font-heading)] text-[clamp(28px,8.5vw,38px)] font-semibold leading-none tracking-[-0.03em] transition-[color,transform] duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
-                            active ? "text-[#d4cbff]" : "text-white/85 group-hover:text-white"
+                    <li key={href} className="overflow-hidden">
+                      <motion.div {...rise(i)}>
+                        <Link
+                          href={href}
+                          onClick={onClose}
+                          aria-current={active ? "page" : undefined}
+                          className={`group inline-flex items-baseline gap-3 py-1 font-[family-name:var(--font-heading)] text-[clamp(40px,12vw,56px)] font-semibold leading-[1.05] tracking-[-0.04em] outline-none transition-colors duration-300 focus-visible:underline ${
+                            active ? "text-[#d4cbff]" : "text-white hover:text-[#d4cbff]"
                           }`}
                         >
-                          {t(`nav.${key}`)}
-                        </span>
-                        {active ? (
-                          <motion.span layoutId="drawer-dot" className="h-2 w-2 rounded-full bg-[#d4cbff]" />
-                        ) : (
-                          <ArrowUpRight className="h-5 w-5 text-white/25 transition-[color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white rtl:-scale-x-100" aria-hidden />
-                        )}
-                      </Link>
-                    </motion.li>
+                          <span className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2 rtl:group-hover:-translate-x-2">
+                            {t(`nav.${key}`)}
+                          </span>
+                        </Link>
+                      </motion.div>
+                    </li>
                   );
                 })}
-              </motion.ul>
+              </ul>
             </nav>
 
-            <motion.div
-              initial={{ opacity: 0, y: reduce ? 0 : 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30, delay: reduce ? 0 : 0.35 }}
-              className="relative space-y-4 px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-4"
-            >
+            <motion.div {...fade(0.5)} className="space-y-6 px-7 pb-[max(28px,env(safe-area-inset-bottom))]">
               <Link
                 href="/#contact-form"
                 onClick={onClose}
-                className="group flex items-center justify-between rounded-full bg-[#d4cbff] py-2 pe-2 ps-6 text-[15px] font-semibold text-[#140f30] outline-none transition-transform active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white"
+                className="plx-glassbtn flex h-12 items-center justify-center rounded-full text-[14px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 {t("nav.talk")}
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-[#140f30] text-[#d4cbff] transition-transform duration-300 group-hover:rotate-[-45deg] rtl:group-hover:rotate-45">
-                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-                </span>
               </Link>
+
               {settings?.contact_email ? (
-                <a href={`mailto:${settings.contact_email}`} className="block text-center text-[13px] text-white/50 outline-none hover:text-white focus-visible:underline">
+                <a href={`mailto:${settings.contact_email}`} className="block border-t border-white/10 pt-5 text-[15px] text-white/80 outline-none transition-colors hover:text-white focus-visible:underline">
                   {settings.contact_email}
                 </a>
               ) : null}
-              <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] pt-4">
-                <MobilePrefs />
+              <div className="grid grid-cols-2 gap-6">
+                <div className="space-y-1.5">
+                  {socials.map((l) => (
+                    <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer" className={`block ${small}`}>
+                      {l.label}
+                    </a>
+                  ))}
+                </div>
+                <div className="space-y-3 text-end">
+                  <div role="group" aria-label="Language" className="flex justify-end gap-3">
+                    {LANGS.map((l) => (
+                      <button
+                        key={l.code}
+                        type="button"
+                        lang={l.code}
+                        aria-pressed={locale === l.code}
+                        aria-label={l.label}
+                        onClick={() => l.code !== locale && setLocale(l.code)}
+                        className={`text-[13px] outline-none transition-colors focus-visible:underline ${
+                          locale === l.code ? "text-white underline decoration-[#d4cbff] underline-offset-4" : "text-white/45 hover:text-white"
+                        }`}
+                      >
+                        {l.short}
+                      </button>
+                    ))}
+                  </div>
+                  <div role="radiogroup" aria-label={t("theme.label")} className="flex justify-end gap-3">
+                    {THEMES.map(({ key, Icon }) => {
+                      const active = themeMounted && theme === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          aria-label={t(`theme.${key}`)}
+                          onClick={() => setTheme(key)}
+                          suppressHydrationWarning
+                          className={`outline-none transition-colors focus-visible:text-white ${active ? "text-[#d4cbff]" : "text-white/40 hover:text-white"}`}
+                        >
+                          <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </motion.div>
           </motion.aside>
@@ -705,52 +729,5 @@ function MobileDrawer({ open, onClose, activeHref }) {
       ) : null}
     </AnimatePresence>,
     document.body
-  );
-}
-
-function MobilePrefs() {
-  const { t, locale, setLocale } = useI18n();
-  const { theme, setTheme, mounted } = useTheme();
-  return (
-    <>
-      <div role="group" aria-label="Language" className="flex rounded-full bg-white/[0.06] p-0.5">
-        {LANGS.map((l) => (
-          <button
-            key={l.code}
-            type="button"
-            lang={l.code}
-            aria-pressed={locale === l.code}
-            aria-label={l.label}
-            onClick={() => l.code !== locale && setLocale(l.code)}
-            className={`rounded-full px-3.5 py-2 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 ${
-              locale === l.code ? "bg-white text-[#0c0c0e]" : "text-white/60 hover:text-white"
-            }`}
-          >
-            {l.short}
-          </button>
-        ))}
-      </div>
-      <div role="radiogroup" aria-label={t("theme.label")} className="flex rounded-full bg-white/[0.06] p-0.5">
-        {THEMES.map(({ key, Icon }) => {
-          const active = mounted && theme === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              aria-label={t(`theme.${key}`)}
-              onClick={() => setTheme(key)}
-              suppressHydrationWarning
-              className={`flex h-9 w-9 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 ${
-                active ? "bg-white text-[#0c0c0e]" : "text-white/55 hover:text-white"
-              }`}
-            >
-              <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-            </button>
-          );
-        })}
-      </div>
-    </>
   );
 }
