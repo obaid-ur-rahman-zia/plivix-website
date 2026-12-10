@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isLocale } from "@/lib/i18n/config";
 
 /**
- * First visit: Bangladesh (by edge geo header) or a Bengali browser → "bn",
+ * First visit: Bangladesh or a Bengali browser → "bn", Arab countries or an
+ * Arabic browser → "ar", China/Taiwan/Hong Kong or a Chinese browser → "zh",
  * everyone else → "en". The choice is stored in a cookie so the visitor can
  * switch language and we never override their pick.
  */
@@ -18,8 +19,14 @@ export function middleware(request) {
       ""
     ).toUpperCase();
     const accept = (request.headers.get("accept-language") || "").toLowerCase();
-    const prefersBn = /(^|,)\s*bn\b/.test(accept);
-    locale = country === "BD" || (!country && prefersBn) ? "bn" : DEFAULT_LOCALE;
+    const first = accept.split(",")[0].trim().slice(0, 2);
+    const ARAB = ["SA", "AE", "QA", "KW", "BH", "OM", "EG", "JO", "LB", "IQ", "MA", "DZ", "TN", "LY", "YE", "SY", "SD", "PS"];
+    const CHINESE = ["CN", "TW", "HK", "MO"];
+    if (country === "BD") locale = "bn";
+    else if (ARAB.includes(country)) locale = "ar";
+    else if (CHINESE.includes(country)) locale = "zh";
+    else if (!country && ["bn", "ar", "zh"].includes(first)) locale = first;
+    else locale = DEFAULT_LOCALE;
   }
 
   const headers = new Headers(request.headers);

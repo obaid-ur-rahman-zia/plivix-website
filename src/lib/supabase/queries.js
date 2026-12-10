@@ -181,8 +181,9 @@ function mergeSiteSettings(row) {
   }
   if (/^remote\s*[·.-]\s*global$/i.test((merged.location_tagline || "").trim())) merged.location_tagline = "";
   if (/utc\+5/i.test(merged.hours || "")) merged.hours = "";
-  merged.phone_bd = (row?.phone_bd || "").trim() || defaultSiteSettings.phone_bd;
-  merged.phone_pk = (row?.phone_pk || "").trim() || defaultSiteSettings.phone_pk;
+  // Phone numbers are hidden on the public site for now (even if set in the CMS).
+  merged.phone_bd = "";
+  merged.phone_pk = "";
   return merged;
 }
 
@@ -197,6 +198,30 @@ export async function getSiteSettings() {
     return mergeSiteSettings(data);
   } catch {
     return mergeSiteSettings(null);
+  }
+}
+
+/**
+ * Home page images + text overrides edited in the CMS (table home_content).
+ * Always resolves; an empty shape means "use the built-in defaults".
+ */
+export async function getHomeContent() {
+  const empty = { media: { hero: [], showcase: null }, copy: {} };
+  const client = getServerClient();
+  if (!client) return empty;
+  try {
+    const { data, error } = await client.from("home_content").select("media, copy").eq("id", 1).maybeSingle();
+    if (error || !data) return empty;
+    const media = data.media || {};
+    return {
+      media: {
+        hero: Array.isArray(media.hero) ? media.hero.filter((u) => typeof u === "string" && u) : [],
+        showcase: typeof media.showcase === "string" && media.showcase ? media.showcase : null,
+      },
+      copy: data.copy && typeof data.copy === "object" ? data.copy : {},
+    };
+  } catch {
+    return empty;
   }
 }
 

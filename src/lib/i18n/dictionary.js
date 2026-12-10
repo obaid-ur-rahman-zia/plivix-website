@@ -1,12 +1,238 @@
+import { ar } from "./dict-ar";
+import { zh } from "./dict-zh";
+
 /**
- * UI copy, English + Bengali. CMS-managed content (services, projects,
+ * UI copy, English + Bengali (Arabic and Chinese live in dict-ar.js / dict-zh.js). CMS-managed content (services, projects,
  * testimonials, pricing, FAQs) carries its own `_bn` columns instead.
  * Arrays are allowed as values (read them with `t("some.key")`).
  */
 
 const en = {
+  formV2: {"say": "Say it “ply-vix”", "formEyebrow": "Send a message", "formNote": "Prefer email? Write to"},
+  careV3: {
+    "eyebrow": "After launch",
+    "t1": "We don't disappear",
+    "t2": "after launch.",
+    "lead": "The team that built your system keeps it running: hosting, updates, backups and a person to call.",
+    "rows": [
+      {
+        "t": "Hosting & monitoring",
+        "d": "We run it and watch it, so problems are fixed before you notice."
+      },
+      {
+        "t": "Updates & security",
+        "d": "Patches, dependency updates and security fixes, every month."
+      },
+      {
+        "t": "Daily backups",
+        "d": "Your data is backed up every day and restores are tested."
+      },
+      {
+        "t": "A named engineer",
+        "d": "One person who knows your system answers your questions."
+      },
+      {
+        "t": "One price, in writing",
+        "d": "Fixed monthly fee agreed up front. No surprise invoices."
+      }
+    ],
+    "from": "Care plans from",
+    "price": "$150",
+    "per": "/ month",
+    "cta": "Ask about care plans"
+  },
+  servicesV2: {
+    "eyebrow": "Services",
+    "title1": "Everything you need,",
+    "title2": "from one team.",
+    "lead": "Pick one service or the whole journey. Every project gets the same senior team.",
+    "more": "View",
+    "also": "We also build:"
+  },
+  processV2: {
+    "eyebrow": "How we work",
+    "title": "From idea to launch, step by step.",
+    "lead": "One team from the first call to launch day. Clear steps, no surprises.",
+    "link": "See how we work",
+    "steps": [
+      {
+        "t": "Idea",
+        "d": "We learn your goals and how your business runs.",
+        "w": "Day 1",
+        "x": [
+          "Free call",
+          "Your goals",
+          "Your users"
+        ]
+      },
+      {
+        "t": "Scope & price",
+        "d": "A written scope and one fixed price.",
+        "w": "Week 1",
+        "x": [
+          "Written scope",
+          "Fixed quote",
+          "Timeline"
+        ]
+      },
+      {
+        "t": "Design",
+        "d": "Screens you can click through before we build.",
+        "w": "Week 1–2",
+        "x": [
+          "Wireframes",
+          "UI design",
+          "Clickable prototype"
+        ]
+      },
+      {
+        "t": "Development",
+        "d": "Working software every two weeks.",
+        "w": "Week 2–10",
+        "x": [
+          "Sprints",
+          "Demo every 2 weeks",
+          "Code you own"
+        ]
+      },
+      {
+        "t": "Security & speed",
+        "d": "Tested, fast and protected before go-live.",
+        "w": "Before go-live",
+        "x": [
+          "Testing",
+          "Performance",
+          "Backups"
+        ]
+      },
+      {
+        "t": "Launch",
+        "d": "Go-live, training and a named engineer after.",
+        "w": "Launch day",
+        "x": [
+          "Go-live",
+          "Team training",
+          "Ongoing support"
+        ]
+      }
+    ],
+    "count": "steps",
+    "total": "First release in about",
+    "weeks": "8–12 weeks",
+    "step": "Step"
+  },
+  teamV2: {
+    "avail": "Taking new projects",
+    "hello": "Hello,",
+    "im": "I'm ",
+    "lead": "You work directly with the founder and a small senior team, from the first call to launch day. No hand-offs, no account managers.",
+    "cta": "Book a free call",
+    "more": "Meet the team",
+    "tools": "Tools we use",
+    "drag": "Drag me"
+  },
+  voicesV2: {
+    "eyebrow": "Testimonials",
+    "view": "View project"
+  },
+  revealV2: {
+    "before": "Launching is just the beginning. We stay with you ",
+    "hl": "after launch,",
+    "after": " keep your system fast, safe and up to date, and help it grow with your business."
+  },
+  careV2: {
+    "tag1": "Plivix care",
+    "t1a": "We don't disappear",
+    "t1b": "after launch.",
+    "d1": "Hosting, updates, backups and support, handled by the same team that built your system.",
+    "chips1": [
+      "Hosting",
+      "Updates",
+      "Backups",
+      "Security",
+      "Support"
+    ],
+    "status": [
+      "Backup · Completed",
+      "Security · Protected",
+      "Update · Deployed",
+      "Support request · Solved"
+    ],
+    "tag2": "Fixed price",
+    "t2": "One price, in writing.",
+    "d2": "A written scope and a fixed quote before we start. No surprise invoices.",
+    "note2": "Ask for a quote on your first call.",
+    "quote": {
+      "title": "Quote #PLX-2048",
+      "rows": [
+        [
+          "Discovery & scope",
+          "Included"
+        ],
+        [
+          "Design",
+          "Fixed"
+        ],
+        [
+          "Development",
+          "Fixed"
+        ],
+        [
+          "Launch & training",
+          "Included"
+        ]
+      ],
+      "total": "Total",
+      "approved": "Approved"
+    }
+  },
+  faqV2: {
+    "eyebrow": "FAQ",
+    "title1": "Questions",
+    "title2": "clients ask.",
+    "lead": "Still have a question? Email us and a senior engineer replies."
+  },
+  brandV2: {
+    "left": "Software studio",
+    "right": "From idea to launch"
+  },
+  ctaV2: {
+    "l1": "Have an idea?",
+    "pre": "Let's ",
+    "words": [
+      "build it.",
+      "design it.",
+      "launch it."
+    ],
+    "sub": "Book a free discovery call. No commitment. We reply within one business day.",
+    "call": "Book a free call",
+    "msg": "Send a message"
+  },
+  footerV2: {
+    "tag": "Plivix Technologies · Software studio",
+    "place": "Serving clients worldwide",
+    "studio": "Studio",
+    "connect": "Connect",
+    "contact": "Contact",
+    "top": "Back to top",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "All rights reserved."
+  },
+  teamPage: {
+    eyebrow: "Team",
+    title1: "The people",
+    title2: "behind Plivix.",
+    lead: "A small senior team. You talk to the people who design and build your product, from the first call to launch day.",
+    founder: "Founder",
+    people: "people",
+    joinTitle: "Want to build with us?",
+    joinLead: "Tell us about your project. We reply within one working day.",
+    cta: "Start a project",
+  },
   nav: {
     home: "Home",
+    team: "Team",
     products: "Products",
     work: "Work",
     services: "Services",
@@ -40,11 +266,30 @@ const en = {
     line1: "Software that",
     hl: "runs",
     line2: "your business.",
-    sub: "ERP, web, mobile and AI software for growing companies in Bangladesh, Pakistan and abroad. One senior team, one fixed price.",
+    sub: "ERP, web, mobile and AI software for growing companies worldwide. One senior team, one fixed price.",
     caps: ["ERP Systems", "Web Platforms", "Mobile Apps", "AI Automation", "Data & Analytics"],
     capsLabel: "/ What we build",
-    metaLeft: "Bangladesh · Pakistan · Worldwide",
+    metaLeft: "Serving clients worldwide",
     proof: ["Fixed-price proposals", "Bangla + English interfaces", "You own the source code"],
+  },
+  heroV2: {
+    line1: "From Idea",
+    prefix: "to ",
+    suffix: ".",
+    words: ["Launch", "ERP", "Website", "App", "AI Agent"],
+    aria: "From idea to launch: ERP systems, websites, apps and AI agents.",
+    sub: "We design and build ERP systems, websites, apps and AI automation, from the first call to launch day. Fixed-price quotes, code you own.",
+    cta: "Get a free quote",
+    work: "View our work",
+    drag: "Drag to explore",
+  },
+  workV2: {
+    eyebrow: "Selected work",
+    title1: "Real products",
+    title2: "for real clients.",
+    lead: "ERP systems, platforms, games and apps we have shipped. Every card opens the full case study.",
+    all: "View all projects",
+    open: "Open case study",
   },
   marquee: ["ERP", "CRM", "HR & Payroll", "Inventory", "POS", "E-commerce", "Mobile apps", "Dashboards", "Automation"],
   manifesto: {
@@ -84,7 +329,7 @@ const en = {
       { t: "Schools & training", d: "Admissions, fees, attendance and results." },
     ],
     localTitle: "Built for here and abroad",
-    local: ["Bangla, Urdu + English", "BDT, PKR + multi-currency", "bKash, Nagad, JazzCash, Easypaisa", "Cloud or your server"],
+    local: ["Multilingual interfaces", "Multi-currency", "Local payment gateways", "Cloud or your server"],
     cta: "Plan my ERP",
     ctaNote: "Free 30-minute call. Honest advice.",
     canvasHint: "Drag to rotate",
@@ -116,7 +361,7 @@ const en = {
     all: "All products",
     items: [
       { id: "erp", t: "Plivix ERP", d: "Stock, sales, purchase and accounts in one place.", tags: ["Inventory", "Sales", "Accounts", "VAT"], s: "4–8 wks" },
-      { id: "pos", t: "Plivix POS", d: "Fast billing for shops and multi-outlet retail.", tags: ["Offline", "Barcode", "bKash"], s: "1–2 wks" },
+      { id: "pos", t: "Plivix POS", d: "Fast billing for shops and multi-outlet retail.", tags: ["Offline", "Barcode", "Payments"], s: "1–2 wks" },
       { id: "hr", t: "Plivix HR", d: "Attendance, leave and payroll with payslips.", tags: ["Attendance", "Payroll", "Leave"], s: "2–4 wks" },
       { id: "store", t: "Plivix Store", d: "An online shop that shares stock with your ERP.", tags: ["E-commerce", "COD", "Courier"], s: "2–4 wks" },
     ],
@@ -127,7 +372,7 @@ const en = {
     eyebrow: "Pricing",
     title: "Clear starting prices.",
     lead: "Starting prices to plan your budget. Final quote in writing.",
-    note: "USD, excluding hosting and licences. Invoiced in USD, BDT or PKR; local amounts are a guide.",
+    note: "USD, excluding hosting and licences. Invoiced in USD or your local currency; local amounts are a guide.",
     support: "Monthly support and maintenance plans start at $150.",
     cta: "Request this quote",
     contact: "Talk to us",
@@ -164,8 +409,8 @@ const en = {
     contact: "Contact",
     avail: "Taking new projects",
     rights: "Plivix Technologies. All rights reserved.",
-    tagline: "ERP, web, mobile and AI software for companies in Bangladesh, Pakistan and worldwide.",
-    reg: "Registered in Bangladesh · Operating in Bangladesh and Pakistan.",
+    tagline: "ERP, web, mobile and AI software for companies worldwide.",
+    reg: "Serving clients worldwide.",
     links: {
       erp: "ERP systems",
       web: "Web platforms",
@@ -176,7 +421,7 @@ const en = {
     },
   },
   menu: {
-    blurb: "Plivix Technologies builds ERP, web, mobile and AI software for companies in Bangladesh, Pakistan and worldwide.",
+    blurb: "Plivix Technologies builds ERP, web, mobile and AI software for companies worldwide.",
   },
   contact: {
     eyebrow: "Contact",
@@ -222,10 +467,10 @@ const en = {
     title: "Plivix Technologies in short",
     rows: [
       ["What we do", "Custom ERP systems, web platforms, mobile apps and AI automation."],
-      ["Based in", "Bangladesh and Pakistan, serving clients worldwide."],
+      ["Where", "A remote team serving clients worldwide."],
       ["Who it is for", "Growing companies that have outgrown spreadsheets and disconnected tools."],
       ["How we price", "Written fixed-price quotes. Websites from $1,500, apps from $6,000, ERP from $12,000."],
-      ["Languages", "Bangla, Urdu and English: our team, your screens, invoices and reports."],
+      ["Languages", "English, Bangla, Arabic and Chinese: your screens, invoices and reports."],
       ["Contact", "contact@plivix-tech.com. We reply within one business day."],
     ],
   },
@@ -267,7 +512,7 @@ const en = {
       h1a: "A small team,",
       h1b: "careful",
       h1c: "work.",
-      lead: "A software company operating in Bangladesh and Pakistan, building ERP, web, mobile and AI systems for clients at home and abroad.",
+      lead: "A software company building ERP, web, mobile and AI systems for clients around the world.",
       brand: {
         eyebrow: "Brand story",
         title: "What Plivix means",
@@ -293,7 +538,7 @@ const en = {
         { year: "2023", event: "Team grows to five engineers across web, mobile and machine learning." },
         { year: "2024", event: "AI automation work begins; 9 automated workflows in production." },
         { year: "2025", event: "Data and analytics work begins; more than 40 systems delivered." },
-        { year: "2026", event: "Company registered in Bangladesh, with teams in Bangladesh and Pakistan; ERP and business software added." },
+        { year: "2026", event: "Company registered; ERP and business software added." },
       ],
       teamEyebrow: "Team",
       teamA: "People behind",
@@ -314,17 +559,240 @@ const en = {
   theme: { system: "System", light: "Light", dark: "Dark", label: "Theme" },
   sticky: { talk: "Get a free quote" },
   loc: {
-    tagline: "Bangladesh · Pakistan · Serving clients worldwide",
-    bd: "Bangladesh",
-    pk: "Pakistan",
+    tagline: "Serving clients worldwide",
+    bd: "",
+    pk: "",
     phone: "Phone",
-    hours: "Sun – Thu · 9:00 – 18:00 (UTC+6)",
+    hours: "Sun – Thu · 9:00 – 18:00",
   },
 };
 
 const bn = {
+  formV2: {"say": "উচ্চারণ: “প্লাই-ভিক্স”", "formEyebrow": "মেসেজ পাঠান", "formNote": "ইমেইল পছন্দ? লিখুন"},
+  careV3: {
+    "eyebrow": "লঞ্চের পরে",
+    "t1": "লঞ্চের পর",
+    "t2": "আমরা হারিয়ে যাই না।",
+    "lead": "যে টিম আপনার সিস্টেম বানিয়েছে তারাই এটি চালু রাখে: হোস্টিং, আপডেট, ব্যাকআপ এবং ফোন করার মতো একজন মানুষ।",
+    "rows": [
+      {
+        "t": "হোস্টিং ও মনিটরিং",
+        "d": "আমরা চালাই ও নজর রাখি, যাতে আপনি টের পাওয়ার আগেই সমস্যা ঠিক হয়।"
+      },
+      {
+        "t": "আপডেট ও নিরাপত্তা",
+        "d": "প্রতি মাসে প্যাচ, ডিপেন্ডেন্সি আপডেট ও নিরাপত্তা সংশোধন।"
+      },
+      {
+        "t": "প্রতিদিন ব্যাকআপ",
+        "d": "প্রতিদিন আপনার ডেটার ব্যাকআপ, আর রিস্টোর পরীক্ষিত।"
+      },
+      {
+        "t": "নির্দিষ্ট একজন ইঞ্জিনিয়ার",
+        "d": "আপনার সিস্টেম চেনেন এমন একজন আপনার প্রশ্নের উত্তর দেন।"
+      },
+      {
+        "t": "একটি মূল্য, লিখিতভাবে",
+        "d": "আগেই ঠিক করা নির্দিষ্ট মাসিক ফি। হঠাৎ কোনো বিল নয়।"
+      }
+    ],
+    "from": "কেয়ার প্ল্যান শুরু",
+    "price": "$150",
+    "per": "/ মাস",
+    "cta": "কেয়ার প্ল্যান সম্পর্কে জানুন"
+  },
+  servicesV2: {
+    "eyebrow": "সেবা",
+    "title1": "যা দরকার সবই,",
+    "title2": "একটি টিম থেকে।",
+    "lead": "একটি সেবা নিন বা পুরো যাত্রা। প্রতিটি প্রজেক্টে একই অভিজ্ঞ টিম।",
+    "more": "দেখুন",
+    "also": "আমরা আরও বানাই:"
+  },
+  processV2: {
+    "eyebrow": "আমাদের কাজের ধরন",
+    "title": "আইডিয়া থেকে লঞ্চ, ধাপে ধাপে।",
+    "lead": "প্রথম কল থেকে লঞ্চের দিন পর্যন্ত একই টিম। পরিষ্কার ধাপ, কোনো চমক নেই।",
+    "link": "আমাদের কাজের ধরন দেখুন",
+    "steps": [
+      {
+        "t": "আইডিয়া",
+        "d": "আপনার লক্ষ্য ও ব্যবসার ধরন বুঝি।",
+        "w": "দিন ১",
+        "x": [
+          "ফ্রি কল",
+          "আপনার লক্ষ্য",
+          "আপনার ব্যবহারকারী"
+        ]
+      },
+      {
+        "t": "স্কোপ ও মূল্য",
+        "d": "লিখিত স্কোপ, একটি নির্দিষ্ট মূল্য।",
+        "w": "সপ্তাহ ১",
+        "x": [
+          "লিখিত স্কোপ",
+          "নির্দিষ্ট কোটেশন",
+          "সময়সূচি"
+        ]
+      },
+      {
+        "t": "ডিজাইন",
+        "d": "বানানোর আগেই ক্লিক করে দেখার মতো স্ক্রিন।",
+        "w": "সপ্তাহ ১–২",
+        "x": [
+          "ওয়্যারফ্রেম",
+          "UI ডিজাইন",
+          "ক্লিকযোগ্য প্রোটোটাইপ"
+        ]
+      },
+      {
+        "t": "ডেভেলপমেন্ট",
+        "d": "প্রতি দুই সপ্তাহে চালু সফটওয়্যার।",
+        "w": "সপ্তাহ ২–১০",
+        "x": [
+          "স্প্রিন্ট",
+          "প্রতি ২ সপ্তাহে ডেমো",
+          "কোড আপনার"
+        ]
+      },
+      {
+        "t": "নিরাপত্তা ও গতি",
+        "d": "লাইভের আগে পরীক্ষিত, দ্রুত ও সুরক্ষিত।",
+        "w": "লাইভের আগে",
+        "x": [
+          "টেস্টিং",
+          "পারফরম্যান্স",
+          "ব্যাকআপ"
+        ]
+      },
+      {
+        "t": "লঞ্চ",
+        "d": "লাইভ, ট্রেনিং এবং পরে একজন নির্দিষ্ট ইঞ্জিনিয়ার।",
+        "w": "লঞ্চের দিন",
+        "x": [
+          "লাইভ",
+          "টিম ট্রেনিং",
+          "চলমান সাপোর্ট"
+        ]
+      }
+    ],
+    "count": "ধাপ",
+    "total": "প্রথম রিলিজ মোটামুটি",
+    "weeks": "৮–১২ সপ্তাহে",
+    "step": "ধাপ"
+  },
+  teamV2: {
+    "avail": "নতুন প্রজেক্ট নিচ্ছি",
+    "hello": "হ্যালো,",
+    "im": "আমি ",
+    "lead": "প্রথম কল থেকে লঞ্চের দিন পর্যন্ত আপনি সরাসরি প্রতিষ্ঠাতা ও ছোট অভিজ্ঞ টিমের সাথে কাজ করবেন। কোনো মধ্যস্থতাকারী নেই।",
+    "cta": "ফ্রি কল বুক করুন",
+    "more": "টিমের সাথে পরিচিত হোন",
+    "tools": "আমরা যা ব্যবহার করি",
+    "drag": "টেনে দেখুন"
+  },
+  voicesV2: {
+    "eyebrow": "ক্লায়েন্টদের কথা",
+    "view": "প্রজেক্ট দেখুন"
+  },
+  revealV2: {
+    "before": "লঞ্চ তো কেবল শুরু। ",
+    "hl": "লঞ্চের পরেও",
+    "after": " আমরা পাশে থাকি, আপনার সিস্টেম দ্রুত, নিরাপদ ও আপডেটেড রাখি এবং ব্যবসার সাথে সাথে বাড়াতে সাহায্য করি।"
+  },
+  careV2: {
+    "tag1": "Plivix কেয়ার",
+    "t1a": "লঞ্চের পর",
+    "t1b": "আমরা হারিয়ে যাই না।",
+    "d1": "হোস্টিং, আপডেট, ব্যাকআপ ও সাপোর্ট, যে টিম আপনার সিস্টেম বানিয়েছে তারাই দেখে।",
+    "chips1": [
+      "হোস্টিং",
+      "আপডেট",
+      "ব্যাকআপ",
+      "নিরাপত্তা",
+      "সাপোর্ট"
+    ],
+    "status": [
+      "ব্যাকআপ · সম্পন্ন",
+      "নিরাপত্তা · সুরক্ষিত",
+      "আপডেট · চালু",
+      "সাপোর্ট রিকোয়েস্ট · সমাধান"
+    ],
+    "tag2": "নির্দিষ্ট মূল্য",
+    "t2": "একটি মূল্য, লিখিতভাবে।",
+    "d2": "কাজ শুরুর আগে লিখিত স্কোপ ও নির্দিষ্ট কোটেশন। হঠাৎ কোনো বিল নয়।",
+    "note2": "প্রথম কলেই কোটেশন চান।",
+    "quote": {
+      "title": "কোটেশন #PLX-2048",
+      "rows": [
+        [
+          "ডিসকভারি ও স্কোপ",
+          "অন্তর্ভুক্ত"
+        ],
+        [
+          "ডিজাইন",
+          "নির্দিষ্ট"
+        ],
+        [
+          "ডেভেলপমেন্ট",
+          "নির্দিষ্ট"
+        ],
+        [
+          "লঞ্চ ও ট্রেনিং",
+          "অন্তর্ভুক্ত"
+        ]
+      ],
+      "total": "মোট",
+      "approved": "অনুমোদিত"
+    }
+  },
+  faqV2: {
+    "eyebrow": "প্রশ্নোত্তর",
+    "title1": "ক্লায়েন্টরা",
+    "title2": "যা জানতে চান।",
+    "lead": "আরও প্রশ্ন আছে? আমাদের ইমেইল করুন, একজন অভিজ্ঞ ইঞ্জিনিয়ার উত্তর দেবেন।"
+  },
+  brandV2: {
+    "left": "সফটওয়্যার স্টুডিও",
+    "right": "আইডিয়া থেকে লঞ্চ"
+  },
+  ctaV2: {
+    "l1": "আইডিয়া আছে?",
+    "pre": "চলুন ",
+    "words": [
+      "বানাই।",
+      "ডিজাইন করি।",
+      "লঞ্চ করি।"
+    ],
+    "sub": "ফ্রি ডিসকভারি কল বুক করুন। কোনো বাধ্যবাধকতা নেই। এক কর্মদিবসের মধ্যে উত্তর দিই।",
+    "call": "ফ্রি কল বুক করুন",
+    "msg": "মেসেজ পাঠান"
+  },
+  footerV2: {
+    "tag": "Plivix Technologies · সফটওয়্যার স্টুডিও",
+    "place": "সারা বিশ্বের ক্লায়েন্টদের সেবা দিই",
+    "studio": "স্টুডিও",
+    "connect": "যুক্ত থাকুন",
+    "contact": "যোগাযোগ",
+    "top": "উপরে যান",
+    "privacy": "গোপনীয়তা",
+    "terms": "শর্তাবলি",
+    "rights": "সর্বস্বত্ব সংরক্ষিত।"
+  },
+  teamPage: {
+    eyebrow: "টিম",
+    title1: "Plivix-এর",
+    title2: "পেছনের মানুষেরা।",
+    lead: "ছোট, অভিজ্ঞ একটি টিম। প্রথম কল থেকে লঞ্চের দিন পর্যন্ত আপনি সরাসরি তাদের সাথে কথা বলবেন যারা আপনার প্রোডাক্ট ডিজাইন ও তৈরি করে।",
+    founder: "প্রতিষ্ঠাতা",
+    people: "জন",
+    joinTitle: "আমাদের সাথে কাজ করতে চান?",
+    joinLead: "আপনার প্রজেক্ট সম্পর্কে বলুন। এক কর্মদিবসের মধ্যে আমরা উত্তর দিই।",
+    cta: "প্রজেক্ট শুরু করুন",
+  },
   nav: {
     home: "হোম",
+    team: "টিম",
     products: "প্রোডাক্ট",
     work: "কাজ",
     services: "সেবা",
@@ -358,11 +826,30 @@ const bn = {
     line1: "ব্যবসা চালানো হোক",
     hl: "সহজ",
     line2: "আমাদের সফটওয়্যারে।",
-    sub: "বাংলাদেশ, পাকিস্তান ও বিদেশের বর্ধিষ্ণু প্রতিষ্ঠানের জন্য ERP, ওয়েব, মোবাইল ও AI সফটওয়্যার। একই অভিজ্ঞ টিম, একটি নির্দিষ্ট মূল্য।",
+    sub: "বিশ্বজুড়ে বর্ধিষ্ণু প্রতিষ্ঠানের জন্য ERP, ওয়েব, মোবাইল ও AI সফটওয়্যার। একই অভিজ্ঞ টিম, একটি নির্দিষ্ট মূল্য।",
     caps: ["ERP সিস্টেম", "ওয়েব প্ল্যাটফর্ম", "মোবাইল অ্যাপ", "AI অটোমেশন", "ডেটা ও অ্যানালিটিক্স"],
     capsLabel: "/ আমরা যা বানাই",
-    metaLeft: "বাংলাদেশ · পাকিস্তান · সারা বিশ্বে",
+    metaLeft: "সারা বিশ্বে",
     proof: ["নির্দিষ্ট মূল্যের প্রস্তাব", "বাংলা + ইংরেজি ইন্টারফেস", "সোর্স কোড আপনার"],
+  },
+  heroV2: {
+    line1: "আইডিয়া থেকে",
+    prefix: "",
+    suffix: " পর্যন্ত।",
+    words: ["লঞ্চ", "ERP", "ওয়েবসাইট", "অ্যাপ", "AI এজেন্ট"],
+    aria: "আইডিয়া থেকে লঞ্চ পর্যন্ত: ERP সিস্টেম, ওয়েবসাইট, অ্যাপ ও AI এজেন্ট।",
+    sub: "প্রথম কল থেকে লঞ্চের দিন পর্যন্ত আমরা ERP সিস্টেম, ওয়েবসাইট, অ্যাপ ও AI অটোমেশন ডিজাইন করে বানাই। নির্দিষ্ট মূল্য, সোর্স কোড আপনার।",
+    cta: "ফ্রি কোটেশন নিন",
+    work: "আমাদের কাজ দেখুন",
+    drag: "টেনে দেখুন",
+  },
+  workV2: {
+    eyebrow: "নির্বাচিত কাজ",
+    title1: "আসল প্রোডাক্ট,",
+    title2: "আসল ক্লায়েন্টের জন্য।",
+    lead: "আমাদের তৈরি ERP সিস্টেম, প্ল্যাটফর্ম, গেম ও অ্যাপ। প্রতিটি কার্ডে পুরো কেস স্টাডি।",
+    all: "সব প্রজেক্ট দেখুন",
+    open: "কেস স্টাডি দেখুন",
   },
   marquee: ["ERP", "CRM", "HR ও পেরোল", "ইনভেন্টরি", "POS", "ই-কমার্স", "মোবাইল অ্যাপ", "ড্যাশবোর্ড", "অটোমেশন"],
   manifesto: {
@@ -402,7 +889,7 @@ const bn = {
       { t: "স্কুল ও প্রশিক্ষণ", d: "ভর্তি, ফি, হাজিরা ও ফলাফল।" },
     ],
     localTitle: "দেশ ও বিদেশের জন্য বানানো",
-    local: ["বাংলা, উর্দু + ইংরেজি", "টাকা, রুপি + মাল্টি-কারেন্সি", "বিকাশ, নগদ, জ্যাজক্যাশ, ইজিপয়সা", "ক্লাউড বা নিজস্ব সার্ভার"],
+    local: ["বহুভাষিক ইন্টারফেস", "মাল্টি-কারেন্সি", "স্থানীয় পেমেন্ট গেটওয়ে", "ক্লাউড বা আপনার সার্ভার"],
     cta: "আমার ERP পরিকল্পনা করুন",
     ctaNote: "৩০ মিনিটের ফ্রি কল। সৎ পরামর্শ।",
     canvasHint: "ঘুরিয়ে দেখুন",
@@ -434,7 +921,7 @@ const bn = {
     all: "সব প্রোডাক্ট",
     items: [
       { id: "erp", t: "Plivix ERP", d: "স্টক, বিক্রি, ক্রয় ও হিসাব এক জায়গায়।", tags: ["ইনভেন্টরি", "সেলস", "হিসাব", "ভ্যাট"], s: "৪–৮ সপ্তাহ" },
-      { id: "pos", t: "Plivix POS", d: "দোকান ও একাধিক আউটলেটের জন্য দ্রুত বিলিং।", tags: ["অফলাইন", "বারকোড", "বিকাশ"], s: "১–২ সপ্তাহ" },
+      { id: "pos", t: "Plivix POS", d: "দোকান ও একাধিক আউটলেটের জন্য দ্রুত বিলিং।", tags: ["অফলাইন", "বারকোড", "পেমেন্ট"], s: "১–২ সপ্তাহ" },
       { id: "hr", t: "Plivix HR", d: "হাজিরা, ছুটি ও পে-স্লিপসহ বেতন।", tags: ["হাজিরা", "বেতন", "ছুটি"], s: "২–৪ সপ্তাহ" },
       { id: "store", t: "Plivix Store", d: "অনলাইন শপ, স্টক আপনার ERP-এর সাথে যুক্ত।", tags: ["ই-কমার্স", "ক্যাশ অন ডেলিভারি", "কুরিয়ার"], s: "২–৪ সপ্তাহ" },
     ],
@@ -445,7 +932,7 @@ const bn = {
     eyebrow: "মূল্য",
     title: "শুরুর মূল্য স্পষ্ট।",
     lead: "বাজেট ঠিক করার জন্য শুরুর মূল্য। চূড়ান্ত কোটেশন লিখিতভাবে।",
-    note: "ডলারে, হোস্টিং ও লাইসেন্স বাদে। ইনভয়েস ডলার, টাকা বা পাকিস্তানি রুপিতে; স্থানীয় অঙ্ক আনুমানিক।",
+    note: "ডলারে, হোস্টিং ও লাইসেন্স বাদে। ইনভয়েস ডলার বা আপনার স্থানীয় মুদ্রায়; স্থানীয় অঙ্ক আনুমানিক।",
     support: "মাসিক সাপোর্ট ও রক্ষণাবেক্ষণ প্ল্যান শুরু $১৫০ থেকে।",
     cta: "এই কোটেশন চাই",
     contact: "কথা বলুন",
@@ -482,8 +969,8 @@ const bn = {
     contact: "যোগাযোগ",
     avail: "নতুন প্রজেক্ট নিচ্ছি",
     rights: "প্লিভিক্স টেকনোলজিস। সর্বস্বত্ব সংরক্ষিত।",
-    tagline: "বাংলাদেশ, পাকিস্তান ও বিশ্বজুড়ে প্রতিষ্ঠানের জন্য ERP, ওয়েব, মোবাইল ও AI সফটওয়্যার।",
-    reg: "বাংলাদেশে নিবন্ধিত · বাংলাদেশ ও পাকিস্তানে কার্যক্রম।",
+    tagline: "বিশ্বজুড়ে প্রতিষ্ঠানের জন্য ERP, ওয়েব, মোবাইল ও AI সফটওয়্যার।",
+    reg: "সারা বিশ্বের ক্লায়েন্টদের সেবা দিই।",
     links: {
       erp: "ERP সিস্টেম",
       web: "ওয়েব প্ল্যাটফর্ম",
@@ -494,7 +981,7 @@ const bn = {
     },
   },
   menu: {
-    blurb: "প্লিভিক্স টেকনোলজিস বাংলাদেশ, পাকিস্তান ও বিশ্বজুড়ে প্রতিষ্ঠানের জন্য ERP, ওয়েব, মোবাইল ও AI সফটওয়্যার তৈরি করে।",
+    blurb: "প্লিভিক্স টেকনোলজিস বিশ্বজুড়ে প্রতিষ্ঠানের জন্য ERP, ওয়েব, মোবাইল ও AI সফটওয়্যার বানায়।",
   },
   contact: {
     eyebrow: "যোগাযোগ",
@@ -540,10 +1027,10 @@ const bn = {
     title: "সংক্ষেপে প্লিভিক্স টেকনোলজিস",
     rows: [
       ["আমরা কী করি", "কাস্টম ERP সিস্টেম, ওয়েব প্ল্যাটফর্ম, মোবাইল অ্যাপ ও AI অটোমেশন।"],
-      ["অবস্থান", "বাংলাদেশ ও পাকিস্তান, সারা বিশ্বের ক্লায়েন্টদের সেবা দিই।"],
+      ["অবস্থান", "রিমোট টিম, সারা বিশ্বের ক্লায়েন্টদের সেবা দিই।"],
       ["কাদের জন্য", "যেসব বর্ধিষ্ণু প্রতিষ্ঠান স্প্রেডশিট ও বিচ্ছিন্ন টুল ছাড়িয়ে এগিয়ে গেছে।"],
       ["মূল্য কীভাবে", "লিখিত নির্দিষ্ট মূল্যের কোটেশন। ওয়েবসাইট $১,৫০০ থেকে, অ্যাপ $৬,০০০ থেকে, ERP $১২,০০০ থেকে।"],
-      ["ভাষা", "বাংলা, উর্দু ও ইংরেজি: আমাদের টিম, আপনার স্ক্রিন, ইনভয়েস ও রিপোর্ট।"],
+      ["ভাষা", "ইংরেজি, বাংলা, আরবি ও চীনা: আপনার স্ক্রিন, ইনভয়েস ও রিপোর্ট।"],
       ["যোগাযোগ", "contact@plivix-tech.com। এক কর্মদিবসের মধ্যে উত্তর দিই।"],
     ],
   },
@@ -585,7 +1072,7 @@ const bn = {
       h1a: "ছোট টিম,",
       h1b: "যত্নশীল",
       h1c: "কাজ।",
-      lead: "বাংলাদেশ ও পাকিস্তানে কার্যক্রম পরিচালনাকারী সফটওয়্যার কোম্পানি — দেশ ও বিদেশের জন্য ERP, ওয়েব, মোবাইল ও AI সিস্টেম।",
+      lead: "সারা বিশ্বের ক্লায়েন্টদের জন্য ERP, ওয়েব, মোবাইল ও AI সিস্টেম বানানো একটি সফটওয়্যার কোম্পানি।",
       brand: {
         eyebrow: "ব্র্যান্ডের গল্প",
         title: "Plivix নামের অর্থ",
@@ -611,7 +1098,7 @@ const bn = {
         { year: "২০২৩", event: "ওয়েব, মোবাইল ও মেশিন লার্নিংয়ে টিম বেড়ে পাঁচজন ইঞ্জিনিয়ার।" },
         { year: "২০২৪", event: "AI অটোমেশনের কাজ শুরু; ৯টি স্বয়ংক্রিয় ওয়ার্কফ্লো প্রোডাকশনে।" },
         { year: "২০২৫", event: "ডেটা ও অ্যানালিটিক্সের কাজ শুরু; ৪০টিরও বেশি সিস্টেম সম্পন্ন।" },
-        { year: "২০২৬", event: "বাংলাদেশে কোম্পানি নিবন্ধন, বাংলাদেশ ও পাকিস্তানে টিম; ERP ও বিজনেস সফটওয়্যার যোগ।" },
+        { year: "২০২৬", event: "কোম্পানি নিবন্ধন; ERP ও বিজনেস সফটওয়্যার যোগ।" },
       ],
       teamEyebrow: "টিম",
       teamA: "কাজের পেছনের",
@@ -632,12 +1119,12 @@ const bn = {
   theme: { system: "সিস্টেম", light: "লাইট", dark: "ডার্ক", label: "থিম" },
   sticky: { talk: "ফ্রি কোটেশন নিন" },
   loc: {
-    tagline: "বাংলাদেশ · পাকিস্তান · সারা বিশ্বের ক্লায়েন্টদের সেবা দিই",
-    bd: "বাংলাদেশ",
-    pk: "পাকিস্তান",
+    tagline: "সারা বিশ্বের ক্লায়েন্টদের সেবা দিই",
+    bd: "",
+    pk: "",
     phone: "ফোন",
-    hours: "রবি – বৃহস্পতি · সকাল ৯টা – সন্ধ্যা ৬টা (UTC+6)",
+    hours: "রবি – বৃহস্পতি · সকাল ৯টা – সন্ধ্যা ৬টা ",
   },
 };
 
-export const dictionaries = { en, bn };
+export const dictionaries = { en, bn, ar, zh };

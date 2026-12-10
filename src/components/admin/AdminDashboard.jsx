@@ -17,9 +17,11 @@ import {
   X,
   ExternalLink,
   Plus,
+  House,
 } from "lucide-react";
 import EntityPanel from "./EntityPanel";
 import SiteSettingsPanel from "./SiteSettingsPanel";
+import HomeContentPanel from "./HomeContentPanel";
 
 const ENTITY_META = {
   services: { label: "Services", icon: Layers, single: "service", help: "What you sell. Shown on the home page and /services." },
@@ -260,7 +262,9 @@ export default function AdminDashboard() {
   const title =
     view === "overview"
       ? "Overview"
-      : view === "site"
+      : view === "home"
+        ? "Home page"
+        : view === "site"
         ? "Site settings"
         : view === "media"
           ? "Media"
@@ -300,6 +304,9 @@ export default function AdminDashboard() {
           <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-fg-subtle)]">
             Site
           </p>
+          <NavButton icon={House} active={view === "home"} onClick={() => go("home")}>
+            Home page
+          </NavButton>
           <NavButton icon={Settings} active={view === "site"} onClick={() => go("site")}>
             Site settings
           </NavButton>
@@ -362,6 +369,16 @@ export default function AdminDashboard() {
 
       <main className="px-4 pb-16 pt-20 sm:px-6 lg:ml-64 lg:px-10 lg:pt-10">
         {view === "overview" && <Overview counts={counts} onOpen={(e) => go(e)} onNew={(e) => go(e, true)} />}
+
+        {view === "home" && (
+          <div className="space-y-6 max-w-5xl">
+            <div>
+              <h1 className="font-display text-2xl md:text-3xl tracking-tight">Home page</h1>
+              <p className="mt-1 text-sm text-[var(--color-fg-muted)]">Photos and every piece of text on the home page, in all four languages.</p>
+            </div>
+            <HomeContentPanel />
+          </div>
+        )}
 
         {view === "site" && (
           <div className="space-y-6 max-w-3xl">

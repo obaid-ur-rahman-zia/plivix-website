@@ -5,19 +5,51 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const options = {
-  duration: 1.25,
+
   easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   smoothWheel: true,
-  lerp: 0.09,
+  // Higher lerp = catches up faster: smooth but not floaty.
+  lerp: 0.13,
   wheelMultiplier: 1,
   touchMultiplier: 1.5,
 };
+
+const NAV_OFFSET = -96; // keep sections clear of the floating nav
 
 function ScrollToTopOnRoute() {
   const pathname = usePathname();
   const lenis = useLenis();
 
+  // Same-page section links ("/#work" while on "/"): glide there with Lenis
+  // instead of letting the router jump.
   useEffect(() => {
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.("a[href]");
+      if (!a) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+      if (url.hash && !target) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(target || 0, { offset: target ? NAV_OFFSET : 0, immediate: reduce });
+      else (target || document.body).scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      history.replaceState(null, "", url.hash || url.pathname);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [lenis]);
+
+  useEffect(() => {
+    // arriving from another page at "/#section": go to the section, not the top
+    const hash = window.location.hash;
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (target) {
+      const go = () => (lenis ? lenis.scrollTo(target, { offset: NAV_OFFSET, immediate: true }) : target.scrollIntoView());
+      requestAnimationFrame(go);
+      return;
+    }
     if (lenis) {
       lenis.scrollTo(0, { immediate: true });
     } else {

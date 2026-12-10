@@ -84,6 +84,8 @@
   --color-on-accent: #0f0a1a;
   --color-nav-bg: rgba(10, 10, 10, 0.72);
   --color-overlay-bg: rgba(10, 10, 10, 0.85);
+  /* Gooey nav capsules: lifted off the near-black page so the shape reads. */
+  --color-nav-ink: #1d1d21;
   color-scheme: dark;
 }
 
@@ -106,6 +108,7 @@
   --color-on-accent: #ffffff;
   --color-nav-bg: rgba(245, 244, 239, 0.72);
   --color-overlay-bg: rgba(245, 244, 239, 0.9);
+  --color-nav-ink: #0c0c0e;
   color-scheme: light;
 }
 
@@ -789,4 +792,99 @@ html[data-seen] [data-loader] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .group:hover .wf-bar, .group:hover .wf-pop { transform: none; }
   .group:hover .wf-line { animation: none; }
+}
+
+/* Typing caret in the home hero. */
+@keyframes plx-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+
+/* Black glass for the always-visible nav bar: a deep tint, sheen and rim
+   light, but no backdrop-filter, so scrolling under it costs nothing. */
+.plx-navbar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 55%),
+    rgba(6, 6, 8, 0.93);
+}
+:root[data-theme="dark"] .plx-navbar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 55%),
+    rgba(0, 0, 0, 0.9);
+}
+
+/* Smoked glass for the dropdown and mobile panel (only drawn while open). */
+.plx-navglass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%),
+    rgba(6, 6, 8, 0.88);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  backdrop-filter: blur(14px) saturate(1.8);
+}
+:root[data-theme="dark"] .plx-navglass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 55%),
+    rgba(0, 0, 0, 0.82);
+}
+
+/* Glass buttons. Lavender glass for calls to action, smoked glass for
+   icon buttons. Light comes from inset highlights, not drop shadows.
+   No backdrop-filter here: the fills are near-opaque, so a blur would cost
+   a repaint on every scroll frame and show nothing. */
+.plx-glassbtn {
+  color: #0f0a1a;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0) 100%),
+    rgb(200, 188, 255);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  transition: background-color 0.3s, transform 0.3s, filter 0.3s;
+}
+.group:hover .plx-glassbtn,
+.plx-glassbtn:hover {
+  filter: brightness(1.06) saturate(1.1);
+}
+.plx-glassbtn-ink {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 55%),
+    rgba(14, 14, 17, 0.82);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* --------------------------------------------------------------------
+ * Arabic and Chinese. Arabic is cursive: any letter-spacing breaks the
+ * joins, so tracking is forced to 0. Chinese uses system fonts (a CJK web
+ * font is several MB and would slow the first load).
+ * ------------------------------------------------------------------ */
+:root[lang="ar"] {
+  --font-display: var(--font-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+:root[lang="zh"] {
+  --font-display: var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-body: var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:root[lang="ar"] body,
+:root[lang="zh"] body {
+  font-family: var(--font-body);
+}
+:root[lang="ar"] *,
+:root[lang="zh"] * {
+  letter-spacing: 0 !important;
+}
+:root[lang="ar"] h1,
+:root[lang="ar"] h2,
+:root[lang="ar"] h3 {
+  line-height: 1.35;
+}
+
+/* Endless strip (tools, footer images). Transform only. */
+@keyframes plx-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
