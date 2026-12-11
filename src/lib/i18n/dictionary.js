@@ -8,7 +8,7 @@ import { zh } from "./dict-zh";
  */
 
 const en = {
-  formV2: {"say": "Say it “ply-vix”", "formEyebrow": "Send a message", "formNote": "Prefer email? Write to"},
+  formV2: {"say": "Say it “ply-vix”", "formEyebrow": "Send a message", "formNote": "Prefer email? Write to", "required": "Required fields"},
   careV3: {
     "eyebrow": "After launch",
     "t1": "We don't disappear",
@@ -66,12 +66,12 @@ const en = {
         ]
       },
       {
-        "t": "Scope & price",
-        "d": "A written scope and one fixed price.",
+        "t": "Scope & plan",
+        "d": "A written scope and a clear plan.",
         "w": "Week 1",
         "x": [
           "Written scope",
-          "Fixed quote",
+          "Milestones",
           "Timeline"
         ]
       },
@@ -227,13 +227,13 @@ const en = {
     sub: "Ask anything about Plivix",
     open: "Chat with the Plivix assistant",
     close: "Close chat",
-    hello: "Hi! Ask me about our services, prices or how a project works.",
+    hello: "Hi! Ask me about our services, our work or how a project runs.",
     placeholder: "Ask a question…",
     send: "Send",
     thinking: "Thinking…",
     error: "Sorry, something went wrong. Please try again or use the contact form.",
-    suggestions: ["What do you build?", "How much does a website cost?", "How long does an ERP take?"],
-    note: "AI answers can be wrong. For a quote, use the contact form.",
+    suggestions: ["What do you build?", "Do you build mobile apps?", "How long does an ERP take?"],
+    note: "AI answers can be wrong. To start a project, use the contact form.",
   },
   teamPage: {
     eyebrow: "Team",
@@ -257,7 +257,7 @@ const en = {
     about: "About",
     careers: "Careers",
     contact: "Contact",
-    talk: "Get a quote",
+    talk: "Start a project",
     menuOpen: "Open menu",
     menuClose: "Close menu",
   },
@@ -294,8 +294,8 @@ const en = {
     suffix: ".",
     words: ["Launch", "ERP", "Website", "App", "AI Agent"],
     aria: "From idea to launch: ERP systems, websites, apps and AI agents.",
-    sub: "We design and build ERP systems, websites, apps and AI automation, from the first call to launch day. Fixed-price quotes, code you own.",
-    cta: "Get a free quote",
+    sub: "We design and build ERP systems, websites, apps and AI automation, from the first call to launch day. You own the code.",
+    cta: "Start a project",
     work: "View our work",
     drag: "Drag to explore",
   },
@@ -465,7 +465,7 @@ const en = {
     next: "What happens next",
     steps: [
       "Intro call within one business day.",
-      "Scope document and fixed-price proposal in 3–5 days.",
+      "Scope document and project plan in 3–5 days.",
       "Kick-off within the week if it is a fit.",
     ],
     serviceOpts: [
@@ -584,7 +584,7 @@ const en = {
 };
 
 const bn = {
-  formV2: {"say": "উচ্চারণ: “প্লাই-ভিক্স”", "formEyebrow": "মেসেজ পাঠান", "formNote": "ইমেইল পছন্দ? লিখুন"},
+  formV2: {"say": "উচ্চারণ: “প্লাই-ভিক্স”", "formEyebrow": "মেসেজ পাঠান", "formNote": "ইমেইল পছন্দ? লিখুন", "required": "আবশ্যক ঘর"},
   careV3: {
     "eyebrow": "লঞ্চের পরে",
     "t1": "লঞ্চের পর",
@@ -642,12 +642,12 @@ const bn = {
         ]
       },
       {
-        "t": "স্কোপ ও মূল্য",
-        "d": "লিখিত স্কোপ, একটি নির্দিষ্ট মূল্য।",
+        "t": "স্কোপ ও পরিকল্পনা",
+        "d": "লিখিত স্কোপ ও স্পষ্ট পরিকল্পনা।",
         "w": "সপ্তাহ ১",
         "x": [
           "লিখিত স্কোপ",
-          "নির্দিষ্ট কোটেশন",
+          "মাইলস্টোন",
           "সময়সূচি"
         ]
       },
@@ -803,13 +803,13 @@ const bn = {
     sub: "Plivix সম্পর্কে যা খুশি জিজ্ঞেস করুন",
     open: "Plivix অ্যাসিস্ট্যান্টের সাথে চ্যাট করুন",
     close: "চ্যাট বন্ধ করুন",
-    hello: "হ্যালো! আমাদের সার্ভিস, দাম বা প্রজেক্ট কীভাবে চলে, জিজ্ঞেস করুন।",
+    hello: "হ্যালো! আমাদের সার্ভিস, কাজ বা প্রজেক্ট কীভাবে চলে, জিজ্ঞেস করুন।",
     placeholder: "প্রশ্ন লিখুন…",
     send: "পাঠান",
     thinking: "ভাবছি…",
     error: "দুঃখিত, সমস্যা হয়েছে। আবার চেষ্টা করুন বা কন্টাক্ট ফর্ম ব্যবহার করুন।",
-    suggestions: ["আপনারা কী বানান?", "ওয়েবসাইটের খরচ কত?", "ERP বানাতে কত সময় লাগে?"],
-    note: "AI-এর উত্তর ভুল হতে পারে। কোটের জন্য কন্টাক্ট ফর্ম ব্যবহার করুন।",
+    suggestions: ["আপনারা কী বানান?", "আপনারা কি মোবাইল অ্যাপ বানান?", "ERP বানাতে কত সময় লাগে?"],
+    note: "AI-এর উত্তর ভুল হতে পারে। প্রজেক্ট শুরু করতে কন্টাক্ট ফর্ম ব্যবহার করুন।",
   },
   teamPage: {
     eyebrow: "টিম",
@@ -833,7 +833,7 @@ const bn = {
     about: "আমাদের সম্পর্কে",
     careers: "ক্যারিয়ার",
     contact: "যোগাযোগ",
-    talk: "কোটেশন নিন",
+    talk: "প্রজেক্ট শুরু করুন",
     menuOpen: "মেনু খুলুন",
     menuClose: "মেনু বন্ধ করুন",
   },
@@ -870,8 +870,8 @@ const bn = {
     suffix: " পর্যন্ত।",
     words: ["লঞ্চ", "ERP", "ওয়েবসাইট", "অ্যাপ", "AI এজেন্ট"],
     aria: "আইডিয়া থেকে লঞ্চ পর্যন্ত: ERP সিস্টেম, ওয়েবসাইট, অ্যাপ ও AI এজেন্ট।",
-    sub: "প্রথম কল থেকে লঞ্চের দিন পর্যন্ত আমরা ERP সিস্টেম, ওয়েবসাইট, অ্যাপ ও AI অটোমেশন ডিজাইন করে বানাই। নির্দিষ্ট মূল্য, সোর্স কোড আপনার।",
-    cta: "ফ্রি কোটেশন নিন",
+    sub: "প্রথম কল থেকে লঞ্চের দিন পর্যন্ত আমরা ERP সিস্টেম, ওয়েবসাইট, অ্যাপ ও AI অটোমেশন ডিজাইন করে বানাই। সোর্স কোড আপনার।",
+    cta: "প্রজেক্ট শুরু করুন",
     work: "আমাদের কাজ দেখুন",
     drag: "টেনে দেখুন",
   },
@@ -1041,7 +1041,7 @@ const bn = {
     next: "এরপর কী হবে",
     steps: [
       "এক কর্মদিবসের মধ্যে পরিচিতি কল।",
-      "৩–৫ দিনের মধ্যে স্কোপ ডকুমেন্ট ও নির্দিষ্ট মূল্যের প্রস্তাব।",
+      "৩–৫ দিনের মধ্যে স্কোপ ডকুমেন্ট ও প্রজেক্ট পরিকল্পনা।",
       "মানানসই হলে সপ্তাহের মধ্যেই কাজ শুরু।",
     ],
     serviceOpts: [

@@ -24,9 +24,9 @@ export const faqs = [
     question: "Will we own the source code?",
     question_bn: "সোর্স কোডের মালিকানা কি আমাদের থাকবে?",
     answer:
-      "Yes. After final payment the source code, database and documentation are yours. We do not lock you into our hosting or our licences.",
+      "Yes. At handover the source code, database and documentation are yours. We do not lock you into our hosting or our licences.",
     answer_bn:
-      "হ্যাঁ। চূড়ান্ত পেমেন্টের পর সোর্স কোড, ডেটাবেস ও ডকুমেন্টেশন আপনার। আমাদের হোস্টিং বা লাইসেন্সে আপনাকে আটকে রাখি না।",
+      "হ্যাঁ। হস্তান্তরের সময় সোর্স কোড, ডেটাবেস ও ডকুমেন্টেশন আপনার। আমাদের হোস্টিং বা লাইসেন্সে আপনাকে আটকে রাখি না।",
     order_index: 3,
     published: true,
   },
@@ -44,20 +44,10 @@ export const faqs = [
     question: "What happens after launch?",
     question_bn: "লঞ্চের পর কী হয়?",
     answer:
-      "Every project includes a free support period for bug fixes. After that you can move to a monthly plan (from $150) for updates, monitoring, backups and a named engineer you can call.",
+      "Every project includes a free support period for bug fixes. After that you can move to a monthly care plan for updates, monitoring, backups and a named engineer you can call.",
     answer_bn:
-      "প্রতিটি প্রজেক্টে বাগ ঠিক করার জন্য ফ্রি সাপোর্টের সময় থাকে। এরপর আপডেট, মনিটরিং, ব্যাকআপ ও নির্দিষ্ট ইঞ্জিনিয়ারসহ মাসিক প্ল্যানে ($১৫০ থেকে) যেতে পারেন।",
+      "প্রতিটি প্রজেক্টে বাগ ঠিক করার জন্য ফ্রি সাপোর্টের সময় থাকে। এরপর আপডেট, মনিটরিং, ব্যাকআপ ও নির্দিষ্ট ইঞ্জিনিয়ারসহ মাসিক কেয়ার প্ল্যানে যেতে পারেন।",
     order_index: 5,
-    published: true,
-  },
-  {
-    question: "How do payments work?",
-    question_bn: "পেমেন্ট কীভাবে হয়?",
-    answer:
-      "Fixed-price projects are paid in milestones, usually a deposit to start, payments at agreed demos, and a final payment on handover. Bank transfer, Wise and local mobile banking are supported.",
-    answer_bn:
-      "নির্দিষ্ট মূল্যের প্রজেক্টে পেমেন্ট ধাপে ধাপে হয় — শুরুতে অগ্রিম, নির্ধারিত ডেমোতে কিস্তি এবং হস্তান্তরের সময় শেষ কিস্তি। ব্যাংক ট্রান্সফার, Wise ও মোবাইল ব্যাংকিং গ্রহণ করি।",
-    order_index: 6,
     published: true,
   },
 ];

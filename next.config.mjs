@@ -16,6 +16,13 @@ const nextConfig = {
     // hours of edits (see also --max-old-space-size in the dev script)
     webpackMemoryOptimizations: true,
   },
+  // Pages taken down: send old links somewhere useful instead of a 404.
+  async redirects() {
+    return [
+      { source: "/team", destination: "/", permanent: false },
+      { source: "/pricing", destination: "/#contact-form", permanent: false },
+    ];
+  },
   async headers() {
     const security = [
       { key: "X-Content-Type-Options", value: "nosniff" },

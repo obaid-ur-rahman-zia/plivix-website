@@ -11,14 +11,15 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
  * After launch — a plain, editorial section: a statement on the left, the
- * list of what care includes on the right (numbered rows on hairlines),
- * and the real starting price. Each hairline draws itself as its row
- * scrolls in; the price counts up once.
+ * list of what care includes on the right (numbered rows on hairlines).
+ * Each hairline draws itself as its row scrolls in. No prices on the site:
+ * the fifth dictionary row (the monthly fee) is left out.
  */
 export default function CareBento() {
   const { t, locale } = useI18n();
   const root = useRef(null);
-  const rows = t("careV3.rows");
+  const all = t("careV3.rows");
+  const rows = Array.isArray(all) ? all.slice(0, 4) : all;
 
   useGSAP(
     () => {
@@ -33,19 +34,6 @@ export default function CareBento() {
           const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: "top 85%", once: true } });
           tl.to(line, { scaleX: 1, duration: 0.9, ease: "expo.out" }).to(body, { y: 0, autoAlpha: 1, duration: 0.7, ease: "expo.out", stagger: 0.06 }, "-=0.6");
         });
-        const price = root.current.querySelector("[data-price]");
-        const target = parseInt((price?.textContent || "").replace(/\D/g, ""), 10);
-        if (price && target) {
-          const text = price.textContent;
-          const o = { v: 0 };
-          gsap.to(o, {
-            v: target,
-            duration: 1.2,
-            ease: "power3.out",
-            scrollTrigger: { trigger: price, start: "top 85%", once: true },
-            onUpdate: () => (price.textContent = text.replace(/\d+/, String(Math.round(o.v)))),
-          });
-        }
       });
     },
     { scope: root, dependencies: [locale] }
@@ -64,16 +52,7 @@ export default function CareBento() {
             {t("careV3.lead")}
           </p>
 
-          <div data-reveal className="mt-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-fg-subtle)]">{t("careV3.from")}</p>
-            <p className="mt-2 flex items-baseline gap-1.5">
-              <span data-price dir="ltr" className="text-[clamp(44px,5vw,68px)] font-medium leading-none tracking-[-0.05em]">
-                {t("careV3.price")}
-              </span>
-              <span className="text-[15px] text-[var(--color-fg-muted)]">{t("careV3.per")}</span>
-            </p>
-          </div>
-          <div data-reveal className="mt-6">
+          <div data-reveal className="mt-8">
             <TextLink href="/#contact" className="text-[var(--color-accent)]">
               {t("careV3.cta")}
             </TextLink>

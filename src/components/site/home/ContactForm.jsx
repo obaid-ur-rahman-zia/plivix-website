@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { useI18n } from "@/components/I18nProvider";
 import { useSiteSettings } from "@/components/SiteSettingsContext";
 import { Eyebrow, revealIn, SECTION_X, WRAP } from "../ui";
@@ -19,131 +18,80 @@ gsap.registerPlugin(useGSAP);
  */
 
 
-const EMPTY = { name: "", email: "", company: "", phone: "", budget: "", service: "", message: "" };
+const EMPTY = { name: "", email: "", company: "", phone: "", service: "", message: "" };
 
-/* Custom listbox: the native <select> popup can't be styled and looked
-   like an OS widget inside the dark form. */
-function Choice({ id, name, label, value, onChange, options = [], placeholder }) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  const wrap = useRef(null);
-  const btn = useRef(null);
+/* Boxed fields: a plain label above a bordered box that lights up in the
+   accent colour on focus, so the form reads as a form at a glance. */
+const LABEL = "mb-2 block text-[13.5px] font-medium text-[var(--color-fg)]";
+const BOX =
+  "w-full rounded-[14px] border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-4 text-[15.5px] text-[var(--color-fg)] transition-[border-color,box-shadow] duration-200 placeholder:text-[var(--color-fg-subtle)] hover:border-[var(--color-fg-subtle)] focus:border-[var(--color-accent)] focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_22%,transparent)]";
+const NO_OUTLINE = { outline: "none" }; // the box shows its own focus state
 
-  useEffect(() => {
-    if (!open) return;
-    const away = (e) => !wrap.current?.contains(e.target) && setOpen(false);
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-
-  const pick = (o) => {
-    onChange({ target: { name, value: o } });
-    setOpen(false);
-    btn.current?.focus();
-  };
-
-  const onKey = (e) => {
-    if (e.key === "Escape") return setOpen(false);
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (!open) {
-        setOpen(true);
-        setActive(Math.max(0, options.indexOf(value)));
-        return;
-      }
-      const d = e.key === "ArrowDown" ? 1 : -1;
-      setActive((a) => (a + d + options.length) % options.length);
-    }
-    if ((e.key === "Enter" || e.key === " ") && open && active >= 0) {
-      e.preventDefault();
-      pick(options[active]);
-    }
-  };
-
+function Field({ label, name, type = "text", value, onChange, required, as, placeholder, autoComplete }) {
+  const id = `cf-${name}`;
   return (
-    <div ref={wrap} className="relative">
-      <span id={`${id}-label`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-fg-subtle)]">
+    <div>
+      <label htmlFor={id} className={LABEL}>
         {label}
-      </span>
-      <button
-        ref={btn}
-        id={id}
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-labelledby={`${id}-label ${id}`}
-        onClick={() => {
-          setOpen((o) => !o);
-          setActive(Math.max(0, options.indexOf(value)));
-        }}
-        onKeyDown={onKey}
-        className={`flex w-full items-center justify-between gap-3 border-0 border-b bg-transparent px-0 pb-3 pt-2 text-start text-[16px] outline-none transition-colors ${
-          open ? "border-[var(--color-accent)]" : "border-[var(--color-line-strong)] focus-visible:border-[var(--color-accent)]"
-        } ${value ? "text-[var(--color-fg)]" : "text-[var(--color-fg-subtle)]"}`}
-      >
-        <span className="truncate">{value || placeholder}</span>
-        <ChevronDown
-          size={16}
-          className={`shrink-0 text-[var(--color-fg-subtle)] transition-transform duration-300 ${open ? "rotate-180 text-[var(--color-accent)]" : ""}`}
+        {required ? <span aria-hidden className="text-[var(--color-accent)]"> *</span> : null}
+      </label>
+      {as === "textarea" ? (
+        <textarea
+          id={id}
+          name={name}
+          value={value}
+          onChange={onChange}
+          required={required}
+          rows={5}
+          placeholder={placeholder}
+          className={`${BOX} resize-y py-3.5 leading-relaxed`}
+          style={NO_OUTLINE}
         />
-      </button>
-      <input type="hidden" name={name} value={value} />
-
-      <AnimatePresence>
-        {open ? (
-          <motion.ul
-            role="listbox"
-            aria-labelledby={`${id}-label`}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: "top" }}
-            className="absolute inset-x-0 top-[calc(100%+8px)] z-30 max-h-72 overflow-auto rounded-2xl border border-white/10 bg-[#141218] p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]"
-          >
-            {options.map((o, i) => {
-              const sel = o === value;
-              return (
-                <li
-                  key={o}
-                  role="option"
-                  aria-selected={sel}
-                  onPointerEnter={() => setActive(i)}
-                  onClick={() => pick(o)}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-[15px] transition-colors ${
-                    i === active ? "bg-white/[0.06]" : ""
-                  } ${sel ? "text-[var(--color-accent)]" : "text-white/80"}`}
-                >
-                  <span>{o}</span>
-                  {sel ? <Check size={15} className="shrink-0" /> : null}
-                </li>
-              );
-            })}
-          </motion.ul>
-        ) : null}
-      </AnimatePresence>
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          value={value}
+          onChange={onChange}
+          required={required}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          className={`${BOX} h-[52px]`}
+          style={NO_OUTLINE}
+        />
+      )}
     </div>
   );
 }
 
-function Field({ label, name, type = "text", value, onChange, required, as, options, placeholder, autoComplete }) {
-  const id = `cf-${name}`;
-  if (as === "select")
-    return <Choice id={id} name={name} label={label} value={value} onChange={onChange} options={options} placeholder={placeholder} />;
-  const base =
-    "peer w-full border-0 border-b border-[var(--color-line-strong)] bg-transparent px-0 pb-3 pt-2 text-[16px] text-[var(--color-fg)] outline-none transition-colors placeholder:text-[var(--color-fg-subtle)] focus:border-[var(--color-accent)]";
+/* "What do you need?" as visible choices (single select, click again to clear). */
+function Chips({ label, name, value, onChange, options = [] }) {
   return (
-    <label htmlFor={id} className="block">
-      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-fg-subtle)]">
-        {label}
-        {required ? <span aria-hidden className="text-[var(--color-accent)]"> *</span> : null}
-      </span>
-      {as === "textarea" ? (
-        <textarea id={id} name={name} value={value} onChange={onChange} required={required} rows={4} placeholder={placeholder} className={`${base} resize-none`} />
-      ) : (
-        <input id={id} name={name} type={type} value={value} onChange={onChange} required={required} autoComplete={autoComplete} className={base} />
-      )}
-    </label>
+    <fieldset>
+      <legend className={LABEL}>{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = o === value;
+          return (
+            <button
+              key={o}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange({ target: { name, value: on ? "" : o } })}
+              className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[14px] outline-none transition-[background-color,border-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
+                on
+                  ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-on-accent)]"
+                  : "border-[var(--color-line-strong)] bg-[var(--color-bg)] text-[var(--color-fg-muted)] hover:border-[var(--color-fg-subtle)] hover:text-[var(--color-fg)]"
+              }`}
+            >
+              {on ? <Check className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden /> : null}
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 
@@ -224,31 +172,46 @@ export default function ContactForm() {
               </button>
             </div>
           ) : (
-            <form onSubmit={onSubmit} className="grid gap-7 sm:grid-cols-2" noValidate={false}>
+            <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
               <Field label={t("contact.name")} name="name" value={data.name} onChange={onChange} required autoComplete="name" />
-              <Field label={t("contact.email")} name="email" type="email" value={data.email} onChange={onChange} required autoComplete="email" />
+              <Field label={t("contact.email")} name="email" type="email" value={data.email} onChange={onChange} required autoComplete="email" placeholder="you@company.com" />
               <Field label={t("contact.company")} name="company" value={data.company} onChange={onChange} autoComplete="organization" />
               <Field label={t("contact.phone")} name="phone" type="tel" value={data.phone} onChange={onChange} autoComplete="tel" />
-              <Field label={t("contact.service")} name="service" as="select" options={t("contact.serviceOpts")} placeholder={t("contact.select")} value={data.service} onChange={onChange} />
-              <Field label={t("contact.budget")} name="budget" as="select" options={t("contact.budgetOpts")} placeholder={t("contact.select")} value={data.budget} onChange={onChange} />
+              {/* no budget question: nothing about pricing on the site */}
+              <div className="pt-1 sm:col-span-2">
+                <Chips label={t("contact.service")} name="service" value={data.service} onChange={onChange} options={t("contact.serviceOpts")} />
+              </div>
               <div className="sm:col-span-2">
                 <Field label={t("contact.message")} name="message" as="textarea" placeholder={t("contact.placeholder")} value={data.message} onChange={onChange} required />
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-                <button type="submit" disabled={status.loading} className="group inline-flex h-12 items-center gap-1 outline-none disabled:opacity-60">
-                  <span className="plx-glassbtn flex h-full items-center rounded-full px-6 text-[14px] font-semibold group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-fg)]">
-                    {status.loading ? t("contact.sending") : t("contact.send")}
-                  </span>
-                  <span aria-hidden className="plx-glassbtn flex aspect-square h-full items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
-                    <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:-rotate-45 rtl:-scale-x-100" strokeWidth={2} />
-                  </span>
+              <div className="space-y-3 pt-1 sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={status.loading}
+                  className="group flex h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--color-accent)] text-[15px] font-semibold text-[var(--color-on-accent)] outline-none transition-[transform,filter] duration-200 hover:brightness-105 active:scale-[0.99] disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-[var(--color-fg)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-elev)]"
+                >
+                  {status.loading ? (
+                    <>
+                      <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden />
+                      {t("contact.sending")}
+                    </>
+                  ) : (
+                    <>
+                      {t("contact.send")}
+                      <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" strokeWidth={2} aria-hidden />
+                    </>
+                  )}
                 </button>
                 {status.error ? (
-                  <p role="alert" className="text-[14px] text-rose-600">
+                  <p role="alert" className="text-center text-[14px] text-rose-600">
                     {status.error}
                   </p>
-                ) : null}
+                ) : (
+                  <p className="text-center text-[12.5px] text-[var(--color-fg-subtle)]">
+                    <span aria-hidden className="text-[var(--color-accent)]">*</span> {t("formV2.required")}
+                  </p>
+                )}
               </div>
             </form>
           )}

@@ -1,7 +1,6 @@
 import {
   getAllProjects,
   getFaqs,
-  getPricingPlans,
   getServices,
   getSiteSettings,
   getTeam,
@@ -28,12 +27,12 @@ const list = (v) => {
 const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 
 export async function buildKnowledge() {
-  const [services, projects, faqs, team, plans, settings] = await Promise.all([
+  // no pricing: the site does not publish prices, so neither does the assistant
+  const [services, projects, faqs, team, settings] = await Promise.all([
     getServices(),
     getAllProjects(),
     getFaqs(),
     getTeam(),
-    getPricingPlans(),
     getSiteSettings(),
   ]);
   const en = dictionaries.en;
@@ -46,7 +45,7 @@ export async function buildKnowledge() {
   const brand = en.pages?.about?.brand;
   add(
     "About Plivix",
-    `Plivix Technologies is a software studio that designs and builds ERP and business systems, websites, web apps, mobile apps, AI automation and data analytics, from the first call to launch day, for clients worldwide. Fixed-price quotes; the client owns the source code. ${clean(en.heroV2?.lead)}`
+    `Plivix Technologies is a software studio that designs and builds ERP and business systems, websites, web apps, mobile apps, AI automation and data analytics, from the first call to launch day, for clients worldwide. The client owns the source code. ${clean(en.heroV2?.lead)}`
   );
   if (brand)
     add(
@@ -73,19 +72,13 @@ export async function buildKnowledge() {
   if (care)
     add(
       "After launch / care plan",
-      `${care.lead} Care plans from $150 per month. ${(care.rows || []).map((r) => `${r.t}: ${r.d}`).join(" ")}`
+      `${care.lead} ${(care.rows || []).slice(0, 4).map((r) => `${r.t}: ${r.d}`).join(" ")}`
     );
 
   for (const s of services)
     add(
       `Service: ${s.title}`,
       `${s.tagline || ""} ${s.description || ""} Features: ${list(s.features).join("; ")}. Tech: ${list(s.tech_stack).join(", ")}.`
-    );
-
-  for (const p of plans)
-    add(
-      `Pricing: ${p.name}`,
-      `${p.tagline || ""} ${p.price_usd ? `From $${p.price_usd} (${p.price_note || ""}).` : "Custom quote."} Includes: ${list(p.features).join("; ")}.`
     );
 
   for (const p of projects)
@@ -99,7 +92,7 @@ export async function buildKnowledge() {
   if (team.length)
     add(
       "Team",
-      `${team.length} people. ${team.map((m) => `${m.name} (${m.role})`).join(", ")}. Clients work directly with the founder and a small senior team. Full team page: /team.`
+      `${team.length} people. ${team.map((m) => `${m.name} (${m.role})`).join(", ")}. Clients work directly with the founder and a small senior team.`
     );
 
   return chunks;

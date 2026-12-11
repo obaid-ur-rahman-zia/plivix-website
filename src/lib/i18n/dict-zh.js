@@ -1,7 +1,7 @@
 /** UI copy, Simplified Chinese. Same keys as `en` in dictionary.js. */
 
 export const zh = {
-  formV2: {"say": "读作 “ply-vix”", "formEyebrow": "发送消息", "formNote": "更喜欢邮件？请写信至"},
+  formV2: {"say": "读作 “ply-vix”", "formEyebrow": "发送消息", "formNote": "更喜欢邮件？请写信至", "required": "必填项"},
   careV3: {
     "eyebrow": "上线之后",
     "t1": "上线之后，",
@@ -60,12 +60,12 @@ export const zh = {
         ]
       },
       {
-        "t": "范围与报价",
-        "d": "书面范围，一个固定价格。",
+        "t": "范围与计划",
+        "d": "书面范围，清晰的计划。",
         "w": "第 1 周",
         "x": [
           "书面范围",
-          "固定报价",
+          "里程碑",
           "时间表"
         ]
       },
@@ -221,13 +221,13 @@ export const zh = {
     sub: "关于 Plivix 的任何问题都可以问",
     open: "与 Plivix 助手聊天",
     close: "关闭聊天",
-    hello: "您好！可以问我我们的服务、价格或项目流程。",
+    hello: "您好！可以问我我们的服务、作品或项目流程。",
     placeholder: "输入您的问题…",
     send: "发送",
     thinking: "思考中…",
     error: "抱歉，出了点问题。请重试或使用联系表单。",
-    suggestions: ["你们做什么？", "网站多少钱？", "ERP 需要多长时间？"],
-    note: "AI 回答可能有误。如需报价，请使用联系表单。",
+    suggestions: ["你们做什么？", "你们做移动应用吗？", "ERP 需要多长时间？"],
+    note: "AI 回答可能有误。如需开始项目，请使用联系表单。",
   },
   teamPage: {
     eyebrow: "团队",
@@ -251,7 +251,7 @@ export const zh = {
     about: "关于我们",
     careers: "招聘",
     contact: "联系我们",
-    talk: "获取报价",
+    talk: "开始项目",
     menuOpen: "打开菜单",
     menuClose: "关闭菜单",
   },
@@ -288,8 +288,8 @@ export const zh = {
     suffix: "。",
     words: ["上线", "ERP", "网站", "应用", "AI 智能体"],
     aria: "从创意到上线：ERP 系统、网站、应用与 AI 智能体。",
-    sub: "从第一次沟通到正式上线，我们设计并开发 ERP 系统、网站、应用与 AI 自动化。固定价格报价，代码归您所有。",
-    cta: "免费获取报价",
+    sub: "从第一次沟通到正式上线，我们设计并开发 ERP 系统、网站、应用与 AI 自动化。代码归您所有。",
+    cta: "开始项目",
     work: "查看案例",
     drag: "拖动浏览",
   },
@@ -459,7 +459,7 @@ export const zh = {
     next: "接下来会发生什么",
     steps: [
       "一个工作日内安排初步沟通。",
-      "3–5 天内提供范围文档与固定价格方案。",
+      "3–5 天内提供范围文档与项目计划。",
       "双方合适即可在一周内启动。",
     ],
     serviceOpts: [

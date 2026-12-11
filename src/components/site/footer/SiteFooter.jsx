@@ -20,7 +20,6 @@ const STUDIO = [
   ["/", "home"],
   ["/#work", "work"],
   ["/#services", "services"],
-  ["/team", "team"],
   ["/#contact", "contact"],
 ];
 

@@ -5,6 +5,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { gsap } from "gsap";
+import { useIntroDone } from "@/lib/site/intro";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLenis } from "lenis/react";
 import { useSiteSettings } from "@/components/SiteSettingsContext";
@@ -23,7 +25,6 @@ import {
   Monitor,
   Moon,
   Sun,
-  Users,
 } from "lucide-react";
 import { useI18n } from "../I18nProvider";
 import { useTheme } from "../theme/ThemeProvider";
@@ -45,17 +46,28 @@ const ACCENT = "#d4cbff";
 const ACCENT_HOVER = "#ebe4ff";
 const ON_ACCENT = "#0f0a1a";
 
-// Home page sections, plus the separate Team page.
+// For now the site is one page: every link is a section of the home page.
 const LINKS = [
   { href: "/", key: "home", Icon: House },
   { href: "/#work", key: "work", Icon: Briefcase },
   { href: "/#services", key: "services", Icon: Layers },
-  { href: "/team", key: "team", Icon: Users },
   { href: "/#contact", key: "contact", Icon: Mail },
 ];
 const SECTION_IDS = ["work", "services", "contact"];
 
 /** On the home page, which section is under the middle of the screen. */
+/* Hover: the label rolls up and an identical copy rises from below. Needs a
+   "group/roll" ancestor. Transform only. */
+function Roll({ children }) {
+  const cls = "block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/roll:-translate-y-full motion-reduce:transition-none";
+  return (
+    <span className="relative block overflow-hidden leading-[1.25]">
+      <span data-roll className={cls}>{children}</span>
+      <span aria-hidden className={`absolute inset-x-0 top-full ${cls}`}>{children}</span>
+    </span>
+  );
+}
+
 function useActiveSection(enabled) {
   const [id, setId] = useState(null);
   useEffect(() => {
@@ -63,13 +75,15 @@ function useActiveSection(enabled) {
     let raf = 0;
     const read = () => {
       raf = 0;
+      // The last listed section whose top has passed the line stays active
+      // until the next one arrives, so the sections in between (process,
+      // testimonials, FAQ…) keep their parent link instead of dropping back
+      // to Home. Above the first section, Home is active.
       const line = window.innerHeight * 0.45;
       let cur = null;
       for (const s of SECTION_IDS) {
         const el = document.getElementById(s);
-        if (!el) continue;
-        const r = el.getBoundingClientRect();
-        if (r.top <= line && r.bottom > line) cur = s;
+        if (el && el.getBoundingClientRect().top <= line) cur = s;
       }
       setId(cur);
     };
@@ -317,6 +331,28 @@ export default function SiteNav() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const section = useActiveSection(pathname === "/");
+
+  // Entrance once the loader's staircase has lifted: the bar drops in from
+  // the top, then the link labels rise one after another.
+  const headerRef = useRef(null);
+  const introDone = useIntroDone();
+  const navPlayed = useRef(false);
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el || navPlayed.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bars = el.querySelectorAll("[data-navbar]");
+    const labels = el.querySelectorAll("[data-roll]");
+    if (!introDone) {
+      gsap.set(bars, { yPercent: -160, autoAlpha: 0 });
+      gsap.set(labels, { yPercent: 110 });
+      return;
+    }
+    navPlayed.current = true;
+    gsap
+      .timeline({ delay: 0.1, defaults: { ease: "expo.out" } })
+      .to(bars, { yPercent: 0, autoAlpha: 1, duration: 1.1, clearProps: "transform,opacity,visibility" })
+      .to(labels, { yPercent: 0, duration: 0.8, stagger: 0.05, clearProps: "transform" }, 0.35);
+  }, [introDone]);
   const activeHref = pathname === "/" ? (section ? `/#${section}` : "/") : LINKS.find((l) => isActive(pathname, l.href))?.href ?? null;
 
   // Desktop goo
@@ -378,7 +414,7 @@ export default function SiteNav() {
     <Link
       href="/"
       aria-label="Plivix Technologies — home"
-      className="flex h-full w-full items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+      className="group/logo flex h-full w-full items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
       <Image
         src="/images/logo/logo-dark-theme.png"
@@ -393,11 +429,11 @@ export default function SiteNav() {
   );
 
   const ctaInner = (
-    <Link href="/#contact-form" className="group flex h-full items-center gap-1 outline-none">
+    <Link href="/#contact-form" className="group group/roll flex h-full items-center gap-1 outline-none">
       <span
         className="plx-glassbtn flex h-full items-center rounded-full px-5 text-[13.5px] font-semibold transition-colors group-focus-visible:ring-2 group-focus-visible:ring-white"
       >
-        <span className="transition-colors group-hover:opacity-90">{t("nav.talk")}</span>
+        <Roll>{t("nav.talk")}</Roll>
       </span>
       <span
         aria-hidden
@@ -409,10 +445,10 @@ export default function SiteNav() {
   );
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center px-3 md:top-5">
+    <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center px-3 md:top-5">
 
       {/* ---------------- Desktop (xl+) ---------------- */}
-      <div ref={deskRef} className="pointer-events-auto relative hidden items-center gap-1.5 text-white xl:flex">
+      <div ref={deskRef} data-navbar className="pointer-events-auto relative hidden items-center gap-1.5 text-white xl:flex">
         <GooBackground rects={deskRects} />
 
         {/* Logo disc */}
@@ -447,12 +483,12 @@ export default function SiteNav() {
                     href={href}
                     ref={(el) => (itemRefs.current[href] = el)}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-white/70 ${
+                    className={`group/roll relative flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-white/70 ${
                       active ? "text-[#0c0c0e]" : "text-white/70 hover:text-white"
                     }`}
                   >
                     {active ? <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden /> : null}
-                    {t(`nav.${key}`)}
+                    <Roll>{t(`nav.${key}`)}</Roll>
                   </Link>
                 </li>
               );
@@ -480,7 +516,7 @@ export default function SiteNav() {
       </div>
 
       {/* ---------------- Compact (< xl) ---------------- */}
-      <div ref={shellRef} className="pointer-events-auto relative w-full max-w-[560px] xl:hidden">
+      <div ref={shellRef} data-navbar className="pointer-events-auto relative w-full max-w-[560px] xl:hidden">
         <div ref={mobRef} className="relative flex items-center justify-between text-white">
           <GooBackground rects={mobRects} />
 

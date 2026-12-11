@@ -27,7 +27,7 @@ const ENTITY_META = {
   services: { label: "Services", icon: Layers, single: "service", help: "What you sell. Shown on the home page and /services." },
   projects: { label: "Projects", icon: FolderKanban, single: "project", help: "Case studies in the portfolio." },
   pricing_plans: { label: "Pricing", icon: BadgeDollarSign, single: "plan", help: "Plans shown on /pricing. Empty price = custom quote." },
-  faqs: { label: "FAQs", icon: CircleHelp, single: "FAQ", help: "Questions answered on the pricing and home pages." },
+  faqs: { label: "FAQs", icon: CircleHelp, single: "FAQ", help: "Questions answered on the home page." },
   testimonials: { label: "Testimonials", icon: Quote, single: "testimonial", help: "Client quotes shown on the home page." },
   stats: { label: "Stats", icon: BarChart3, single: "stat", help: "Numbers in the stats strip." },
   team: { label: "Team", icon: Users, single: "team member", help: "People on the About page." },
@@ -37,7 +37,6 @@ const ENTITY_META = {
 const CONTENT_ORDER = [
   "services",
   "projects",
-  "pricing_plans",
   "faqs",
   "testimonials",
   "stats",
@@ -110,7 +109,7 @@ function Overview({ counts, onOpen, onNew }) {
       <section>
         <h2 className="mb-3 text-sm font-medium">Quick actions</h2>
         <div className="flex flex-wrap gap-2">
-          {["projects", "testimonials", "pricing_plans", "faqs", "services"].map((e) => (
+          {["projects", "testimonials", "faqs", "services"].map((e) => (
             <button
               key={e}
               type="button"

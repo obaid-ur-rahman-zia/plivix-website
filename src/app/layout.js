@@ -81,7 +81,6 @@ export const metadata = {
     "ERP, management systems, AI, websites and mobile apps for businesses worldwide. Fixed-price quotes from Plivix Technologies.",
   keywords: [
     "ERP development",
-    "custom software pricing",
     "Plivix",
     "Plivix Technologies",
     "Full-Stack Development",

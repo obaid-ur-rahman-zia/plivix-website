@@ -168,7 +168,6 @@ export default function Assistant() {
         company: lead.company,
         phone: lead.phone,
         service: lead.service,
-        budget: lead.budget,
         message: `${lead.summary}
 
 (Lead from the website AI assistant, language: ${locale})

@@ -9,7 +9,6 @@ export default async function sitemap() {
     ["/products", 0.9],
     ["/solutions", 0.9],
     ["/services", 0.9],
-    ["/pricing", 0.9],
     ["/about", 0.8],
     ["/contact", 0.8],
     ["/portfolio", 0.6],

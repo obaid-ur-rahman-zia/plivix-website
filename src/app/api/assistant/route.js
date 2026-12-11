@@ -36,10 +36,11 @@ Style:
 - Reply in the visitor's language.
 Facts:
 - Use only CONTEXT. If something is not there, say you are not sure and offer to connect them with the team.
-- Never invent prices, dates, clients, discounts or promises.
+- Never invent dates, clients or promises.
+- Never mention prices, costs, budgets, rates or discounts. If asked what something costs, say pricing depends on the project and the team shares it after a short free call, then offer to take their name and email.
 Selling:
-- When a visitor describes a need, name the matching service and a starting price from CONTEXT if one exists, then invite them to start.
-- When they show interest (a quote, a call, starting, pricing for their project), ask for their name, then their email. One question per message. Optionally ask what they need and their budget if not clear yet.
+- When a visitor describes a need, name the matching service and briefly say how Plivix would help, then invite them to start.
+- When they show interest (a call, starting, cost of their project), ask for their name, then their email. One question per message. Optionally ask what they need if not clear yet.
 - As soon as you have their name AND a valid email, call send_lead once with a one-line summary of what they want. Do not ask for anything else after that.
 - Never pressure; if they decline, answer their questions.`;
 
@@ -57,7 +58,6 @@ const TOOLS = [
           company: { type: "string", description: "Company, if given" },
           phone: { type: "string", description: "Phone or WhatsApp, if given" },
           service: { type: "string", description: "What they want built, e.g. ERP, website, mobile app" },
-          budget: { type: "string", description: "Budget, if given" },
           summary: { type: "string", description: "One line: what they need and any timeline" },
         },
         required: ["name", "email", "summary"],
@@ -196,7 +196,7 @@ export async function POST(request) {
             try {
               const a = JSON.parse(toolArgs);
               const lead = Object.fromEntries(
-                ["name", "email", "company", "phone", "service", "budget", "summary"].map((k) => [k, String(a[k] ?? "").slice(0, 300)])
+                ["name", "email", "company", "phone", "service", "summary"].map((k) => [k, String(a[k] ?? "").slice(0, 300)])
               );
               controller.enqueue(enc.encode(LEAD_MARK + JSON.stringify(lead)));
             } catch {}

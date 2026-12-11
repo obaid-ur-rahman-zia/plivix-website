@@ -73,7 +73,7 @@ export default function Hero({ photos = [] }) {
     : SAMPLES;
 
   /* Entrance, once per mount, when the loader's staircase has lifted (or at
-     once when it has already played, e.g. coming back from /team): the
+     once when it has already played, e.g. after a client-side navigation): the
      headline lines rise out of their masks, the cards rise from the centre
      outwards, then the copy and buttons. Until then everything waits hidden
      under the loader. Transform + opacity only; none for reduced motion. */
