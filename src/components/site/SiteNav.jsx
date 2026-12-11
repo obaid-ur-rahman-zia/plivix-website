@@ -193,7 +193,7 @@ function gooSvg(input, W, H, rim) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-function GooBackground({ rects }) {
+function GooBackground({ rects, on = true }) {
   if (!rects?.length) return null;
   const W = Math.ceil(Math.max(...rects.map((r) => r.x + r.w)) + GOO_PAD * 2);
   const H = Math.ceil(Math.max(...rects.map((r) => r.y + r.h)) + GOO_PAD * 2);
@@ -211,16 +211,23 @@ function GooBackground({ rects }) {
   return (
     <>
       {/* smoked glass */}
-      <div aria-hidden className="plx-navbar pointer-events-none absolute" style={{ ...box, ...masked }} />
+      <div
+        aria-hidden
+        data-goo
+        className="plx-navbar pointer-events-none absolute transition-opacity duration-500"
+        style={{ ...box, ...masked, opacity: on ? 1 : 0 }}
+      />
       {/* rim light, brighter along the top */}
       <div
         aria-hidden
+        data-goo
         className="pointer-events-none absolute"
         style={{
           ...box,
           backgroundImage: rim,
           backgroundSize: `${W}px ${H}px`,
-          opacity: 0.55,
+          opacity: on ? 0.55 : 0,
+          transition: "opacity 0.5s",
           WebkitMaskImage: "linear-gradient(180deg,#000 0%,rgba(0,0,0,0.35) 60%,rgba(0,0,0,0.6) 100%)",
           maskImage: "linear-gradient(180deg,#000 0%,rgba(0,0,0,0.35) 60%,rgba(0,0,0,0.6) 100%)",
         }}
@@ -332,26 +339,50 @@ export default function SiteNav() {
   const [open, setOpen] = useState(false);
   const section = useActiveSection(pathname === "/");
 
-  // Entrance once the loader's staircase has lifted: the bar drops in from
-  // the top, then the link labels rise one after another.
+  // Entrance once the loader's staircase has lifted: the logo springs in,
+  // then each piece of the bar (links, language, CTA) glides out from behind
+  // it to its place as a dark capsule, and the goo glass fades in last to
+  // join them. Transform + opacity only (GPU), so it stays smooth while the
+  // hero animates too. Offsets come from layout positions (offsetLeft),
+  // which transforms do not change; works with the logo on either side.
   const headerRef = useRef(null);
   const introDone = useIntroDone();
   const navPlayed = useRef(false);
+  const [pillOn, setPillOn] = useState(false); // the white pill appears once the bar is out
+  const [gooOn, setGooOn] = useState(false); // the goo glass fades in once the pieces are out
   useLayoutEffect(() => {
     const el = headerRef.current;
-    if (!el || navPlayed.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bars = el.querySelectorAll("[data-navbar]");
-    const labels = el.querySelectorAll("[data-roll]");
+    if (!el) return;
+    const done = () => {
+      setGooOn(true);
+      setPillOn(true);
+    };
+    if (navPlayed.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+    const bar = [...el.querySelectorAll("[data-navbar]")].find((b) => b.offsetParent !== null);
+    const logo = bar?.querySelector("[data-navlogo]");
+    if (!bar || !logo) return done();
+    const pieces = [...bar.querySelectorAll("[data-navitem]")];
+    const lx = logo.offsetLeft + logo.offsetWidth / 2;
+    const dx = (p) => lx - (p.offsetLeft + p.offsetWidth / 2);
+
     if (!introDone) {
-      gsap.set(bars, { yPercent: -160, autoAlpha: 0 });
-      gsap.set(labels, { yPercent: 110 });
+      gsap.set(logo, { scale: 0, autoAlpha: 0, backgroundColor: INK });
+      pieces.forEach((p) => gsap.set(p, { x: dx(p), scale: 0.4, autoAlpha: 0, backgroundColor: INK }));
       return;
     }
     navPlayed.current = true;
-    gsap
-      .timeline({ delay: 0.1, defaults: { ease: "expo.out" } })
-      .to(bars, { yPercent: 0, autoAlpha: 1, duration: 1.1, clearProps: "transform,opacity,visibility" })
-      .to(labels, { yPercent: 0, duration: 0.8, stagger: 0.05, clearProps: "transform" }, 0.35);
+    const tl = gsap.timeline({ delay: 0.05 });
+    tl.fromTo(logo, { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.7, ease: "back.out(1.7)" })
+      .fromTo(
+        pieces,
+        { x: (i, p) => dx(p), scale: 0.4, autoAlpha: 0 },
+        { x: 0, scale: 1, autoAlpha: 1, duration: 1.1, ease: "expo.out", stagger: 0.09 },
+        0.3
+      )
+      .call(() => setGooOn(true), null, "-=0.6")
+      .set([logo, ...pieces], { clearProps: "transform,opacity,visibility,backgroundColor" })
+      // the pill is measured from the links, so only once they are in place
+      .call(() => setPillOn(true));
   }, [introDone]);
   const activeHref = pathname === "/" ? (section ? `/#${section}` : "/") : LINKS.find((l) => isActive(pathname, l.href))?.href ?? null;
 
@@ -385,7 +416,7 @@ export default function SiteNav() {
     const ro = new ResizeObserver(placePill);
     ro.observe(linksRef.current);
     return () => ro.disconnect();
-  }, [placePill, locale]);
+  }, [placePill, locale, pillOn]); // pillOn: re-measure once the entrance has unscaled the bar
 
   // Close the compact panel on navigation / Escape / outside click.
   const shellRef = useRef(null);
@@ -449,11 +480,12 @@ export default function SiteNav() {
 
       {/* ---------------- Desktop (xl+) ---------------- */}
       <div ref={deskRef} data-navbar className="pointer-events-auto relative hidden items-center gap-1.5 text-white xl:flex">
-        <GooBackground rects={deskRects} />
+        <GooBackground rects={deskRects} on={gooOn} />
 
         {/* Logo disc */}
         <div
           ref={(el) => (deskSegs.current[0] = el)}
+          data-navlogo
           className="relative h-[54px] w-[54px] rounded-full"
           style={{ background: segBg(deskRects) }}
         >
@@ -463,6 +495,7 @@ export default function SiteNav() {
         {/* Links */}
         <nav
           ref={(el) => (deskSegs.current[1] = el)}
+          data-navitem
           aria-label="Main"
           className="relative h-[46px] rounded-full px-1.5"
           style={{ background: segBg(deskRects) }}
@@ -472,7 +505,7 @@ export default function SiteNav() {
               <span
                 aria-hidden
                 className="absolute top-1/2 h-[34px] -translate-y-1/2 rounded-full bg-white transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                style={{ left: pill.left, width: pill.width }}
+                style={{ left: pill.left, width: pill.width, opacity: pillOn ? 1 : 0, scale: pillOn ? "1" : "0.6" }}
               />
             ) : null}
             {LINKS.map(({ href, key, Icon }) => {
@@ -484,7 +517,7 @@ export default function SiteNav() {
                     ref={(el) => (itemRefs.current[href] = el)}
                     aria-current={active ? "page" : undefined}
                     className={`group/roll relative flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-white/70 ${
-                      active ? "text-[#0c0c0e]" : "text-white/70 hover:text-white"
+                      active && pillOn ? "text-[#0c0c0e]" : active ? "text-white" : "text-white/70 hover:text-white"
                     }`}
                   >
                     {active ? <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden /> : null}
@@ -499,6 +532,7 @@ export default function SiteNav() {
         {/* Language */}
         <div
           ref={(el) => (deskSegs.current[2] = el)}
+          data-navitem
           className="relative h-[52px] rounded-full"
           style={{ background: segBg(deskRects) }}
         >
@@ -508,6 +542,7 @@ export default function SiteNav() {
         {/* CTA */}
         <div
           ref={(el) => (deskSegs.current[3] = el)}
+          data-navitem
           className="relative h-[56px] rounded-full p-[6px]"
           style={{ background: segBg(deskRects) }}
         >
@@ -518,10 +553,11 @@ export default function SiteNav() {
       {/* ---------------- Compact (< xl) ---------------- */}
       <div ref={shellRef} data-navbar className="pointer-events-auto relative w-full max-w-[560px] xl:hidden">
         <div ref={mobRef} className="relative flex items-center justify-between text-white">
-          <GooBackground rects={mobRects} />
+          <GooBackground rects={mobRects} on={gooOn} />
 
           <div
             ref={(el) => (mobSegs.current[0] = el)}
+            data-navlogo
             className="relative h-[52px] w-[52px] rounded-full"
             style={{ background: segBg(mobRects) }}
           >
@@ -533,6 +569,7 @@ export default function SiteNav() {
 
           <div
             ref={(el) => (mobSegs.current[1] = el)}
+            data-navitem
             className="relative h-[54px] rounded-full p-[6px]"
             style={{ background: segBg(mobRects) }}
           >
@@ -553,6 +590,7 @@ export default function SiteNav() {
 
           <div
             ref={(el) => (mobSegs.current[2] = el)}
+            data-navitem
             className="relative ml-1.5 h-[48px] w-[48px] rounded-full"
             style={{ background: segBg(mobRects) }}
           >
